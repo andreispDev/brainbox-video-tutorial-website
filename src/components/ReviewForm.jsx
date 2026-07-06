@@ -7,19 +7,19 @@ export function ReviewForm({ onAdd, open, onClose }) {
     day_name: "",
     title: "",
     link: "",
-    description: "",
+    topic: "",
   });
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
   const resetForm = () =>
-    setForm({ day_name: "", title: "", link: "", description: "" });
+    setForm({ day_name: "", title: "", link: "", topic: "" });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title || !form.description) {
-      toast.error("Title and description are required");
+    if (!form.title || !form.topic) {
+      toast.error("Title and topic are required");
       return;
     }
     try {
@@ -198,9 +198,9 @@ export function ReviewForm({ onAdd, open, onClose }) {
                   Topic <span style={{ color: "#C0705A" }}>*</span>
                 </label>
                 <textarea
-                  name="description"
-                  placeholder="Write a brief description of what to review…"
-                  value={form.description}
+                  name="topic"
+                  placeholder="Write a brief topic of what to review…"
+                  value={form.topic}
                   onChange={handleChange}
                   rows={4}
                   className="w-full px-3 py-2.5 text-sm rounded-xl outline-none transition-colors resize-none"
