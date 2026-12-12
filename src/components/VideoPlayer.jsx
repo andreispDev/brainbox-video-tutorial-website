@@ -44,7 +44,7 @@ export function VideoPlayer({ video, onClose, list = [], onChange }) {
                   total={list.length}
                   onPrev={() => onChange(list[index - 1])}
                   onNext={() => onChange(list[index + 1])}
-                  noun="lesson"
+                  noun="class"
                 />
               </div>
             )}

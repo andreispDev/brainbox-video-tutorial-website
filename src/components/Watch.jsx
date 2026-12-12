@@ -35,7 +35,7 @@ export function StepNav({ index, total, onPrev, onNext, noun = "video" }) {
   const btn = "h-10 px-4 rounded-full flex items-center gap-1.5 text-[15px] font-bold disabled:opacity-35";
   const style = { border: "1px solid var(--line-strong)", color: "var(--ink)" };
   return (
-    <nav className="flex items-center justify-between gap-3" aria-label={`Other ${noun}s`}>
+    <nav className="flex items-center justify-between gap-3" aria-label={`Other ${noun === "class" ? "classes" : `${noun}s`}`}>
       <button onClick={onPrev} disabled={index <= 0} className={btn} style={style}>
         <IconChevronLeft size={16} /> Previous
       </button>

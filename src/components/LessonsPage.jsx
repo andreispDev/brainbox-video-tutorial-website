@@ -20,7 +20,7 @@ export function LessonsPage({ videos, loading, onPlay }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
-            Lessons
+            Classes
           </h1>
           <p className="mt-1 text-[16px] max-w-[60ch]" style={{ color: "var(--muted)" }}>
             Recorded classes and live streams from the{" "}
@@ -65,7 +65,7 @@ export function LessonsPage({ videos, loading, onPlay }) {
       <div className="mt-6">
         {loading ? (
           <p className="text-[15px]" style={{ color: "var(--muted)" }}>
-            Loading lessons…
+            Loading classes…
           </p>
         ) : shown.length ? (
           <div className="space-y-10">
@@ -91,7 +91,7 @@ export function LessonsPage({ videos, loading, onPlay }) {
                       >
                         {season.status}
                       </span>
-                      {season.videos.length} {season.videos.length === 1 ? "lesson" : "lessons"}
+                      {season.videos.length} {season.videos.length === 1 ? "class" : "classes"}
                     </p>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -109,7 +109,7 @@ export function LessonsPage({ videos, loading, onPlay }) {
               <IconVideo size={32} />
             </span>
             <p className="font-book text-lg mt-2" style={{ color: "var(--ink)" }}>
-              No lessons yet
+              No classes yet
             </p>
             <p className="text-[15px] mt-1 max-w-[46ch] mx-auto" style={{ color: "var(--muted)" }}>
               New classes from the BrainBox YouTube channel will show up here.

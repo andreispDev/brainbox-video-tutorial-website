@@ -235,7 +235,7 @@ function VideoForm({ onPosted }) {
         </select>
       </label>
       <label className="block">
-        <Label hint="(groups it on the Lessons page)">Exam</Label>
+        <Label hint="(groups it on the Classes page)">Exam</Label>
         <select className={field} style={fieldStyle} value={exam} onChange={(e) => setExam(e.target.value)}>
           <option value="">Next exam after today</option>
           {[...EXAM_DATES].reverse().map((d) => (
