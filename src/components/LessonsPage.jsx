@@ -21,7 +21,17 @@ export function LessonsPage({ videos, loading, missingTable, onPlay, onAdd }) {
             Lessons
           </h1>
           <p className="mt-1 text-[16px] max-w-[60ch]" style={{ color: "var(--muted)" }}>
-            Recorded classes and lives from YouTube. Watch them here, as many times as you need.
+            Recorded classes and live streams from the{" "}
+            <a
+              href="https://www.youtube.com/@BrainboxYoutubeChannel/streams"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2"
+              style={{ color: "var(--accent)" }}
+            >
+              BrainBox YouTube channel
+            </a>
+            . New streams show up here on their own. Watch them as many times as you need.
           </p>
         </div>
         <button
