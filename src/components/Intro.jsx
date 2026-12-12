@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { shelvesFrom } from "../lib/topics";
 import { Mascot } from "./Mascot";
+import { Footer } from "./Footer";
 import { IconShelf } from "./icons";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
@@ -153,6 +154,7 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
           </div>
         </div>
       </section>
+      <Footer />
     </main>
   );
 }

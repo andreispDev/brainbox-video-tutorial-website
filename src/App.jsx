@@ -8,6 +8,7 @@ import { Intro } from "./components/Intro";
 import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
+import { Footer } from "./components/Footer";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
@@ -148,7 +149,7 @@ export default function App() {
   const isWorksheets = route.view === "worksheets";
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <Toaster position="top-right" />
 
       {/* Top bar */}
@@ -189,7 +190,7 @@ export default function App() {
       </header>
 
       {isWorksheets ? (
-        <main className="max-w-3xl mx-auto px-5 py-8">
+        <main className="w-full flex-1 max-w-3xl mx-auto px-5 py-8">
           <div className="flex items-end justify-between gap-4 mb-6">
             <div>
               <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
@@ -211,7 +212,7 @@ export default function App() {
           <WorksheetList worksheets={worksheets} onDelete={(id) => setWorksheets((p) => p.filter((w) => w.id !== id))} />
         </main>
       ) : (
-        <div className="max-w-6xl mx-auto px-5 py-8 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
+        <div className="w-full flex-1 max-w-6xl mx-auto px-5 py-8 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
           <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start space-y-8">
             <ShelfNav shelves={shelves} total={reviews.length} active={shelf} onPick={pickShelf} />
             <div className="hidden lg:block">
@@ -295,6 +296,7 @@ export default function App() {
 
       <ReviewForm open={openReviewForm} onClose={() => setOpenReviewForm(false)} onAdd={handleAddReview} />
       <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} />
+      <Footer />
     </div>
   );
 }
