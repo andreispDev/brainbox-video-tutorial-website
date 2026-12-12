@@ -20,8 +20,13 @@ export function VideoCard({ video, onPlay }) {
     >
       <div className="relative aspect-video overflow-hidden" style={{ backgroundColor: "var(--tint)" }}>
         <img
-          src={thumbnailOf(video.youtube_id)}
-          alt=""
+          src={thumbnailOf(video.youtube_id, "mqdefault")}
+          srcSet={`${thumbnailOf(video.youtube_id, "mqdefault")} 320w, ${thumbnailOf(video.youtube_id)} 480w`}
+          sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+          width="320"
+          height="180"
+          alt={`Thumbnail for ${video.title}`}
+          decoding="async"
           loading="lazy"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />

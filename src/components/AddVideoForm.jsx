@@ -175,7 +175,7 @@ export function AddVideoForm({ open, onClose, onAdd }) {
               {id && (
                 <img
                   src={thumbnailOf(id)}
-                  alt=""
+                  alt={title ? `Thumbnail for ${title}` : "Thumbnail of the pasted video"}
                   className="w-full aspect-video object-cover rounded-xl"
                   style={{ border: "1px solid var(--line)" }}
                 />
