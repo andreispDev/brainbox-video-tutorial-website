@@ -10,12 +10,7 @@ import { Brand } from "./Logo";
 import { Highlight } from "./Highlight";
 import { BookOpening } from "./BookOpening";
 
-// Small looping motions for the "how it works" icons, so each one acts out its step.
-const STEP_ICONS = [
-  { Icon: IconShelf, move: { y: [0, -3, 0] } },
-  { Icon: IconCard, move: { rotate: [0, -8, 8, 0] } },
-  { Icon: IconClock, move: { rotate: [0, 360] } },
-];
+const STEP_ICONS = [{ Icon: IconShelf }, { Icon: IconCard }, { Icon: IconClock }];
 
 // Spine heights and tones vary so the shelf reads as real books.
 const HEIGHTS = [92, 80, 100, 86, 96, 78, 90];
@@ -66,14 +61,9 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
               className="h-12 pl-4 pr-5 rounded-full text-base font-bold flex items-center gap-2.5 shadow-[0_10px_24px_-12px_rgba(123,17,19,0.7)]"
               style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
             >
-              <motion.span
-                className="w-8 h-8 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: "rgba(255,255,255,0.16)" }}
-                animate={reduce ? undefined : { rotate: [0, -6, 6, 0], y: [0, -2, 0] }}
-                transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 1.2, ease: "easeInOut" }}
-              >
+              <span className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: "rgba(255,255,255,0.16)" }}>
                 <IconBookOpen size={18} />
-              </motion.span>
+              </span>
               Browse the shelves
               <motion.span variants={{ hover: { x: 4 } }} transition={{ type: "spring", stiffness: 400, damping: 18 }}>
                 <IconArrowRight size={18} />
@@ -147,12 +137,6 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
             >
               <span className="relative flex" style={{ color: "var(--accent-2)" }}>
                 <IconVideo size={22} />
-                <motion.span
-                  className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
-                  style={{ backgroundColor: "var(--accent)" }}
-                  animate={reduce ? undefined : { scale: [1, 1.6, 1], opacity: [1, 0.4, 1] }}
-                  transition={{ duration: 1.6, repeat: Infinity }}
-                />
               </span>
               Recently added lessons
             </h2>
@@ -195,20 +179,14 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
                 ["Open a topic card.", "It tells you what to review, the week and day it's scheduled, and links to the material."],
                 ["Come back anytime.", "Cards you've opened wait for you under Recently opened."],
               ].map(([t, d], i) => {
-                const { Icon, move } = STEP_ICONS[i];
+                const { Icon } = STEP_ICONS[i];
                 return (
                 <li key={t} className="flex gap-4">
                   <span
                     className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
                     style={{ backgroundColor: "var(--tint)", color: "var(--accent)" }}
                   >
-                    <motion.span
-                      className="flex"
-                      animate={reduce ? undefined : move}
-                      transition={{ duration: i === 2 ? 6 : 2.2, repeat: Infinity, ease: i === 2 ? "linear" : "easeInOut", repeatDelay: i === 2 ? 0 : 1 + i * 0.4 }}
-                    >
-                      <Icon size={20} />
-                    </motion.span>
+                    <Icon size={20} />
                   </span>
                   <p className="text-[17px] leading-snug pt-1" style={{ color: "var(--ink-soft)" }}>
                     <strong style={{ color: "var(--ink)" }}>{t}</strong> {d}
