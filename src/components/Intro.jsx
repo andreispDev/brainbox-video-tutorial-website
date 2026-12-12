@@ -103,7 +103,7 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
                 </span>
                 <span className="flex flex-col items-center gap-1">
                   <span className="w-[70%] min-w-6 h-px opacity-50" style={{ backgroundColor: "var(--brass)" }} />
-                  <span className="text-xs font-bold tabular-nums" style={{ color: "var(--brass)" }}>
+                  <span className="text-xs font-bold tabular-nums" style={{ color: "var(--accent-ink)", opacity: 0.75 }}>
                     {s.items.length || "–"}
                   </span>
                 </span>
