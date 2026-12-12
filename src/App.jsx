@@ -9,6 +9,10 @@ import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
+import { LessonsPage } from "./components/LessonsPage";
+import { VideoPlayer } from "./components/VideoPlayer";
+import { AddVideoForm } from "./components/AddVideoForm";
+import { getVideos, createVideo } from "./services/videoService";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
@@ -20,7 +24,7 @@ import { shelvesFrom, subjectOf } from "./lib/topics";
 function readHash() {
   const [view, shelf] = window.location.hash.replace(/^#/, "").split("/");
   return {
-    view: view === "library" || view === "worksheets" ? view : "intro",
+    view: ["library", "worksheets", "lessons"].includes(view) ? view : "intro",
     shelf: shelf ? decodeURIComponent(shelf) : "All",
   };
 }
@@ -40,6 +44,11 @@ export default function App() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [worksheets, setWorksheets] = useState([]);
+  const [videos, setVideos] = useState([]);
+  const [videosLoading, setVideosLoading] = useState(true);
+  const [videosMissing, setVideosMissing] = useState(false);
+  const [playing, setPlaying] = useState(null);
+  const [openVideoForm, setOpenVideoForm] = useState(false);
   const [openReviewForm, setOpenReviewForm] = useState(false);
   const [openWorksheetForm, setOpenWorksheetForm] = useState(false);
   const [search, setSearch] = useState("");
@@ -86,7 +95,17 @@ export default function App() {
       .then(setReviews)
       .catch(console.error)
       .finally(() => setLoading(false));
+    getVideos()
+      .then(setVideos)
+      .catch((e) => setVideosMissing(/schema cache|does not exist/i.test(e?.message || "")))
+      .finally(() => setVideosLoading(false));
   }, []);
+
+  async function handleAddVideo(video) {
+    const saved = await createVideo(video);
+    setVideos((prev) => [saved, ...prev]);
+    setVideosMissing(false);
+  }
 
   async function handleAddReview(data) {
     await createReview(data);
@@ -107,6 +126,7 @@ export default function App() {
     [remember],
   );
   const closeTopic = useCallback(() => setSelected(null), []);
+  const closeVideo = useCallback(() => setPlaying(null), []);
   const pickShelf = useCallback((name) => go("library", name), []);
 
   const shelves = useMemo(() => shelvesFrom(reviews), [reviews]);
@@ -141,7 +161,11 @@ export default function App() {
           loading={loading}
           onStart={() => go("library")}
           onOpenShelf={pickShelf}
+          videos={videos}
+          onPlay={setPlaying}
+          onSeeLessons={() => go("lessons")}
         />
+        <VideoPlayer video={playing} onClose={closeVideo} />
       </>
     );
   }
@@ -167,6 +191,7 @@ export default function App() {
           <nav className="flex items-center gap-1 sm:ml-6" aria-label="Sections">
             {[
               ["library", "Library"],
+              ["lessons", "Lessons"],
               ["worksheets", "Worksheets"],
             ].map(([key, label]) => {
               const on = route.view === key;
@@ -189,7 +214,15 @@ export default function App() {
         </div>
       </header>
 
-      {isWorksheets ? (
+      {route.view === "lessons" ? (
+        <LessonsPage
+          videos={videos}
+          loading={videosLoading}
+          missingTable={videosMissing}
+          onPlay={setPlaying}
+          onAdd={() => setOpenVideoForm(true)}
+        />
+      ) : isWorksheets ? (
         <main className="w-full flex-1 max-w-3xl mx-auto px-5 py-8">
           <div className="flex items-end justify-between gap-4 mb-6">
             <div>
@@ -296,6 +329,8 @@ export default function App() {
 
       <ReviewForm open={openReviewForm} onClose={() => setOpenReviewForm(false)} onAdd={handleAddReview} />
       <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} />
+      <VideoPlayer video={playing} onClose={closeVideo} />
+      <AddVideoForm open={openVideoForm} onClose={() => setOpenVideoForm(false)} onAdd={handleAddVideo} />
       <Footer />
     </div>
   );
