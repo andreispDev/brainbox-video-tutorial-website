@@ -1,7 +1,7 @@
 {
   "name": "eligibook",
   "private": true,
-  "description": "Free Civil Service Exam reviewer: weekly review topics and YouTube lessons, shelved by subject. No account needed.",
+  "description": "Every BrainBox Civil Service Exam class in one place, sorted by exam season and subject. Free to watch, no account needed.",
   "homepage": "https://brainbox-reviewer.vercel.app",
   "license": "MIT",
   "version": "0.0.0",

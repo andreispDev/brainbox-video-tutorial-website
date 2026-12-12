@@ -1,8 +1,10 @@
 import { Logo } from "./Logo";
 
 const LINKS = [
-  ["/#library", "Library"],
-  ["/#lessons", "Lessons"],
+  ["/#lessons", "Classes"],
+  ["/#library", "Topics"],
+  ["/#about", "About"],
+  ["/#faq", "FAQs"],
   ["/#privacy", "Privacy"],
   ["/#terms", "Terms"],
 ];
@@ -16,8 +18,8 @@ export function Footer() {
             <Logo size={34} />
           </span>
           <div>
-            <p className="font-book text-lg font-bold leading-tight">Eligibook</p>
-            <p className="text-[15px] opacity-90">Review topics and lessons for the Civil Service Exam.</p>
+            <p className="font-book text-lg font-bold leading-tight">Boxset</p>
+            <p className="text-[15px] opacity-90">BrainBox's Civil Service Exam classes, all in one place.</p>
           </div>
         </div>
         <nav aria-label="Footer">

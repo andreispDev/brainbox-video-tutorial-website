@@ -40,13 +40,13 @@ export function PrivacyPage() {
   return (
     <Page title="Privacy policy">
       <p>
-        Eligibook is a free study site for Civil Service Exam takers. You don't need an account, and we never
-        ask for your name, email or phone number.
+        Boxset collects the free Civil Service Exam classes from the BrainBox YouTube channel in one place. You
+        don't need an account, and we never ask for your name, email or phone number.
       </p>
 
       <H>View only</H>
       <p>
-        Visitors can read and watch, but can't post anything. Topics and lessons are posted by the site admin, so
+        Visitors can read and watch, but can't post anything. Classes and topics are posted by the site admin, so
         we don't collect anything you type. The admin's sign-in is kept in their own browser so they stay signed in.
       </p>
 
@@ -79,18 +79,18 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <Page title="Terms of use">
-      <p>By using Eligibook you agree to these terms. They are short on purpose.</p>
+      <p>By using Boxset you agree to these terms. They are short on purpose.</p>
 
       <H>For studying</H>
       <p>
-        The topics and lessons here are study aids. We work to keep them accurate but can't promise they are complete
+        The classes and topics here are study aids. We work to keep them accurate but can't promise they are complete
         or current. Always check official announcements from the Civil Service Commission. This site is not affiliated
         with the Civil Service Commission.
       </p>
 
-      <H>Topics and videos</H>
+      <H>Classes and topics</H>
       <p>
-        The site admin adds and updates the content. Videos stay on YouTube and follow YouTube's terms. Please don't copy the
+        The classes are by BrainBox Tutorial and Review Center. The site admin adds and updates what's shown here. Videos stay on YouTube and follow YouTube's terms. Please don't copy the
         materials to sell or republish them as your own.
       </p>
 

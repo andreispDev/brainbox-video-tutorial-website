@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Color tokens — Eligibook maroon with a navy accent. Every component reads these. */
+/* Color tokens — Boxset maroon with a navy accent. Every component reads these. */
 :root {
   --bg: #f5f1f1;
   --surface: #ffffff;
