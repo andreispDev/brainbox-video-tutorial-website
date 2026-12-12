@@ -1,28 +1,26 @@
-# Eligibook
+# Boxset
 
-**Eligibook is a free Civil Service Exam reviewer: weekly review topics and YouTube lessons, shelved by subject. No account needed.**
+**Boxset puts every BrainBox Civil Service Exam class in one place, sorted by exam season and subject. Free to watch, no account needed.**
 
 **Live site:** https://brainbox-reviewer.vercel.app
 
-![Eligibook: Civil Service Exam review, shelved by subject](public/og-image.png)
+![Boxset: every BrainBox Civil Service Exam class in one place](public/og-image.png)
 
-Eligibook is a free online reviewer for the Civil Service Exam (Professional and
-Sub-Professional). The name joins "eligible", what passing the exam makes you, with "book". Classes come from the BrainBox YouTube channel. Each week's topics are filed like a library catalog, so examinees
-always know what to study, when, and where to find the material.
+BrainBox Tutorial and Review Center streams free classes for the Civil Service Exam (Professional and
+Sub-Professional) on its [YouTube channel](https://www.youtube.com/@BrainboxYoutubeChannel/streams). Boxset is a box
+set of those classes: they appear here on their own, grouped by the exam they prepare for, and play inside the app.
 
 ## Features
 
-- **Subject shelves.** Topics are grouped into Verbal Ability, Analytical Ability, Clerical Ability, Numerical
-  Ability and General Information. Similar spellings ("Analytical", "General Info") go on the right shelf automatically.
-- **Topic cards.** Each card shows what to review, the week and day it's scheduled, and a link to the study material.
-- **Search and filters.** Search by topic, subject or day, filter by week. Press `/` to jump to search.
-- **Lessons.** Classes and live streams from the
-  [BrainBox YouTube channel](https://www.youtube.com/@BrainboxYoutubeChannel/streams) appear on their own and play
-  inside the app. Lessons are grouped by exam season (for example, the March 14, 2027 exam), each in its own grid.
-  The newest lessons appear on the main page.
-- **Recently opened.** Topics you open are remembered on your device so you can pick up where you left off.
-- **Logo.** An open book with a passing check. The same drawing is the favicon (`public/favicon.svg`) and the
-  header logo (`src/components/Logo.jsx`).
+- **Classes.** New BrainBox streams show up by themselves, grouped by exam season (the upcoming exam first), each
+  season in its own grid. Every video plays inside the app, with Previous and Next to watch a whole set in order.
+- **Home page.** The latest class up front, more recent classes, a 3D bookshelf of subjects, About and FAQs.
+- **Topics.** A topic card per class: what was covered, the week and day, and the video. Grouped by exam, month or
+  week, in a grid or list, with filters for exam, week, date posted and sort order.
+- **Subject shelves.** Verbal, Analytical, Clerical and Numerical Ability, and General Information. Similar spellings
+  ("Analytical", "General Info") go on the right shelf automatically.
+- **Logo.** A box set of class volumes with a play button. The same drawing is the favicon (`public/favicon.svg`) and
+  the header logo (`src/components/Logo.jsx`).
 - **Dewey the owl.** A study buddy with tips. Tap him for another one.
 - **No accounts, no cookies, no tracking.** See the in-app [privacy policy](https://brainbox-reviewer.vercel.app/#privacy).
 
@@ -51,7 +49,7 @@ supabase/            SQL to set up and protect the database
 vite.config.js       build config, site address, robots.txt, sitemap.xml and 404.html
 ```
 
-Pages use hash links: `#library`, `#library/<subject>`, `#lessons`, `#privacy`, `#terms` and `#admin`. Any
+Pages use hash links: `#library`, `#library/<subject>`, `#lessons`, `#about`, `#faq`, `#privacy`, `#terms` and `#admin`. Any
 other address shows the 404 page.
 
 ## Adding content
@@ -86,7 +84,7 @@ Issues and pull requests are welcome.
 
 ## Disclaimer
 
-Eligibook is a study aid and is not affiliated with the Civil Service Commission. Always check official
+Boxset is a study aid and is not affiliated with the Civil Service Commission. Always check official
 announcements. Videos and linked materials belong to their creators and stay on their original platforms.
 
 ## License
