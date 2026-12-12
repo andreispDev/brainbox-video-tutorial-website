@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { IconCard, IconLamp, IconMoon } from "./icons";
+import { IconBookmark, IconGlasses, IconMoon } from "./icons";
 
 const THEMES = [
-  { id: "reading", label: "Reading room", Icon: IconLamp },
-  { id: "night", label: "Night stacks", Icon: IconMoon },
-  { id: "index", label: "Index card", Icon: IconCard },
+  { id: "brainbox", label: "BrainBox blue", Icon: IconGlasses },
+  { id: "night", label: "Night study", Icon: IconMoon },
+  { id: "maroon", label: "Maroon", Icon: IconBookmark },
 ];
 
 export function ThemeSwitcher() {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "reading");
+  const [theme, setTheme] = useState(() => {
+    const saved = document.documentElement.dataset.theme;
+    return THEMES.some((t) => t.id === saved) ? saved : "brainbox";
+  });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

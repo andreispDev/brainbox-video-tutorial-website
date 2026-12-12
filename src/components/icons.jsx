@@ -114,3 +114,13 @@ export const IconCard = make(
 );
 
 export const IconFilter = make(<path d="M4 6h16M7 12h10M10 18h4" />);
+
+export const IconGlasses = make(
+  <>
+    <circle cx="6.5" cy="13" r="3.8" />
+    <circle cx="17.5" cy="13" r="3.8" />
+    <path d="M10.3 13c1-.9 2.4-.9 3.4 0M2.7 12 2 9M21.3 12 22 9" />
+  </>,
+);
+
+export const IconBookmark = make(<path d="M7 3h10v18l-5-4-5 4z" />);
