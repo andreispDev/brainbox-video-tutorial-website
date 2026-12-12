@@ -1,32 +1,52 @@
 /**
- * The Boxset mark: a box set of class "volumes" with a play button. The same
- * drawing is public/favicon.svg, so the tab icon and the logo always match.
+ * The Boxset mark: an open book with a play button across its pages. No tile,
+ * no border. public/favicon.svg is the same drawing.
  */
 export function Logo({ size = 32 }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className="shrink-0">
-      <rect width="64" height="64" rx="15" fill="#7b1113" />
-      <rect x="12" y="15" width="40" height="36" rx="4" fill="#fbf7ef" />
-      <rect x="16" y="19" width="8" height="28" rx="1.5" fill="#1f3a8a" />
-      <rect x="26" y="19" width="8" height="28" rx="1.5" fill="#7b1113" />
-      <rect x="36" y="19" width="8" height="28" rx="1.5" fill="#f2b233" />
-      <path d="M18 23h4M28 23h4M38 23h4" stroke="#fbf7ef" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="47" cy="45" r="10" fill="#f2b233" stroke="#7b1113" strokeWidth="3" />
-      <path d="M44.5 40.5v9l7.5-4.5z" fill="#7b1113" />
+      <BookPlay />
     </svg>
   );
 }
 
-/** Logo plus the name, for headers. */
-export function Brand({ size = 30, showName = true }) {
+function BookPlay() {
   return (
-    <span className="flex items-center gap-2.5">
-      <Logo size={size} />
-      {showName && (
-        <span className="font-book text-xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>
-          Boxset
-        </span>
-      )}
-    </span>
+    <>
+      <path d="M30.5 17.5C23 12.2 12.5 11.2 4 13.8v35.6c8.5-2.4 19-1.4 26.5 4.2z" fill="#7b1113" />
+      <path d="M33.5 17.5C41 12.2 51.5 11.2 60 13.8v35.6c-8.5-2.4-19-1.4-26.5 4.2z" fill="#7b1113" />
+      <path
+        d="M24 25.3c0-2.6 2.8-4.2 5.1-2.9l14.6 8.4c2.3 1.3 2.3 4.6 0 5.9l-14.6 8.4c-2.3 1.3-5.1-.3-5.1-2.9z"
+        fill="#f2b233"
+      />
+    </>
+  );
+}
+
+/**
+ * The full logo: the mark with the name laid over its right page. The name gets
+ * a thin outline in the color behind it (`on`), so it reads cleanly where the
+ * two overlap. Set in Manrope.
+ */
+export function Brand({ height = 34, on = "var(--bg)", ink = "var(--ink)", label = "Boxset" }) {
+  return (
+    <svg viewBox="0 0 196 64" height={height} width={(height * 196) / 64} role="img" aria-label={label} className="shrink-0 overflow-visible">
+      <BookPlay />
+      <text
+        x="55"
+        y="45"
+        fontFamily="Manrope, system-ui, sans-serif"
+        fontWeight="800"
+        fontSize="33"
+        letterSpacing="-1.5"
+        fill={ink}
+        stroke={on}
+        strokeWidth="6"
+        strokeLinejoin="round"
+        paintOrder="stroke"
+      >
+        Boxset
+      </text>
+    </svg>
   );
 }
