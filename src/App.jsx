@@ -11,7 +11,7 @@ import { Mascot } from "./components/Mascot";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
-import { IconPlus, IconSearch, IconShelf } from "./components/icons";
+import { IconGlasses, IconPlus, IconSearch } from "./components/icons";
 import { getReviews, createReview } from "./services/reviewService";
 import { shelvesFrom, subjectOf } from "./lib/topics";
 
@@ -152,15 +152,11 @@ export default function App() {
       <Toaster position="top-right" />
 
       {/* Top bar */}
-      <header className="border-b" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}>
+      <header style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)", borderBottom: "4px solid var(--accent-2)" }}>
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
           <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Back to the introduction">
-            <span style={{ color: "var(--accent)" }}>
-              <IconShelf size={22} />
-            </span>
-            <span className="font-book text-lg font-bold hidden sm:inline" style={{ color: "var(--ink)" }}>
-              BrainBox Reviewer
-            </span>
+            <IconGlasses size={24} />
+            <span className="font-wide text-[15px] font-black hidden sm:inline">BRAINBOX</span>
           </button>
 
           <nav className="flex items-center gap-1 sm:ml-6" aria-label="Sections">
@@ -175,14 +171,14 @@ export default function App() {
                   onClick={() => go(key)}
                   aria-current={on ? "page" : undefined}
                   className="h-9 px-3.5 rounded-full text-[15px] transition-colors"
-                  style={on ? { backgroundColor: "var(--tint)", color: "var(--ink)", fontWeight: 700 } : { color: "var(--muted)" }}
+                  style={on ? { backgroundColor: "var(--surface)", color: "var(--accent)", fontWeight: 700 } : { color: "var(--accent-ink)", opacity: 0.8 }}
                 >
                   {label}
                 </button>
               );
             })}
           </nav>
-          <div className="ml-auto">
+          <div className="ml-auto rounded-full" style={{ backgroundColor: "var(--surface)" }}>
             <ThemeSwitcher />
           </div>
         </div>
