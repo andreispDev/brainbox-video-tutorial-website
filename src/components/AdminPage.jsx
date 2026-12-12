@@ -82,14 +82,14 @@ function SignIn() {
 }
 
 function TopicForm({ onPosted }) {
-  const empty = { title: "", topic: "", week: "", day_name: "", link: "" };
+  const empty = { category: "", topic: "", week: "", day_name: "", link: "" };
   const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   async function submit(e) {
     e.preventDefault();
-    if (!form.title) return toast.error("Pick a subject.");
+    if (!form.category) return toast.error("Pick a subject.");
     if (!form.topic.trim()) return toast.error("Write what to review.");
     if (form.topic.length > 2000) return toast.error("Keep the topic under 2,000 characters.");
     if (form.week && !/^\d{1,2}$/.test(form.week)) return toast.error("Week must be a number, like 3.");
@@ -97,9 +97,9 @@ function TopicForm({ onPosted }) {
     try {
       setBusy(true);
       await postTopic({
-        title: form.title,
+        category: form.category,
         topic: form.topic.trim(),
-        week: form.week ? Number(form.week) : null,
+        week: form.week || null,
         day_name: form.day_name.trim() || null,
         link: safeUrl(form.link) || "",
       });
@@ -117,7 +117,7 @@ function TopicForm({ onPosted }) {
     <form onSubmit={submit} className="space-y-4">
       <label className="block">
         <Label>Subject</Label>
-        <select className={field} style={fieldStyle} value={form.title} onChange={set("title")}>
+        <select className={field} style={fieldStyle} value={form.category} onChange={set("category")}>
           <option value="">Choose a subject</option>
           {CSE_SUBJECTS.map((s) => (
             <option key={s}>{s}</option>
