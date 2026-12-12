@@ -25,8 +25,9 @@ import { postedWithin, shelvesFrom, sortTopics, subjectOf } from "./lib/topics";
 import { EXAM_DATES, examLabel, examOf } from "./lib/seasons";
 
 // Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf,
-// "#lessons", "#privacy", "#terms", "#admin" (not linked). Anything else is a 404.
-const VIEWS = ["library", "lessons", "privacy", "terms", "admin"];
+// "#lessons", "#about" / "#faq" (sections of the home page), "#privacy", "#terms",
+// "#admin" (not linked). Anything else is a 404.
+const VIEWS = ["library", "lessons", "about", "faq", "privacy", "terms", "admin"];
 
 function readHash() {
   const onHome = ["/", "/index.html"].includes(window.location.pathname);
@@ -189,7 +190,7 @@ export default function App() {
     setPosted(0);
   }
 
-  if (route.view === "intro") {
+  if (["intro", "about", "faq"].includes(route.view)) {
     return (
       <>
         <Toaster position="top-right" />
@@ -201,6 +202,7 @@ export default function App() {
           videos={videos}
           onPlay={setPlaying}
           onSeeLessons={() => go("lessons")}
+          focus={route.view === "intro" ? null : route.view}
         />
         <VideoPlayer video={playing} onClose={closeVideo} list={videos} onChange={setPlaying} />
       </>
@@ -214,17 +216,18 @@ export default function App() {
       {/* Top bar */}
       <header className="border-b" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}>
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
-          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Eligibook home">
+          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Boxset home">
             <Logo size={30} />
             <span className="font-book text-xl font-bold tracking-tight hidden sm:inline" style={{ color: "var(--ink)" }}>
-              Eligibook
+              Boxset
             </span>
           </button>
 
           <nav className="flex items-center gap-1 sm:ml-6" aria-label="Sections">
             {[
-              ["library", "Library"],
-              ["lessons", "Lessons"],
+              ["lessons", "Classes"],
+              ["library", "Topics"],
+              ["about", "About"],
             ].map(([key, label]) => {
               const on = route.view === key;
               return (
