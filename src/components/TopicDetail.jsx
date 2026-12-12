@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { hostOf, scheduleOf, subjectOf, topicLines } from "../lib/topics";
 import { safeUrl } from "../lib/guard";
+import { watchUrlOf, youtubeIdFrom } from "../lib/youtube";
+import { StepNav, VideoFrame } from "./Watch";
 import { IconCalendar, IconClose, IconExternal, IconShelf } from "./icons";
 
 function Row({ icon, label, children }) {
@@ -20,7 +22,8 @@ function Row({ icon, label, children }) {
   );
 }
 
-export function TopicDetail({ item, onClose, onOpenShelf }) {
+/** A topic with its class video playing inside the app. `list` lets the viewer step through topics. */
+export function TopicDetail({ item, onClose, onOpenShelf, list = [], onChange }) {
   useEffect(() => {
     if (!item) return;
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -31,6 +34,8 @@ export function TopicDetail({ item, onClose, onOpenShelf }) {
   const lines = item ? topicLines(item.topic) : [];
   const schedule = item ? scheduleOf(item) : "";
   const link = item ? safeUrl(item.link) : null;
+  const videoId = link ? youtubeIdFrom(link) : null;
+  const index = item ? list.findIndex((r) => r.id === item.id) : -1;
 
   return (
     <AnimatePresence>
@@ -54,9 +59,22 @@ export function TopicDetail({ item, onClose, onOpenShelf }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 28, opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="relative z-10 w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl"
+            className={`relative z-10 w-full ${videoId ? "sm:max-w-3xl" : "sm:max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl`}
             style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
           >
+            {videoId && <VideoFrame id={videoId} title={lines[0] || "Class video"} />}
+            {index >= 0 && onChange && (
+              <div className="px-6 pt-4">
+                <StepNav
+                  index={index}
+                  total={list.length}
+                  onPrev={() => onChange(list[index - 1])}
+                  onNext={() => onChange(list[index + 1])}
+                  noun="topic"
+                />
+              </div>
+            )}
+
             {/* Catalog-card header strip */}
             <div
               className="px-6 pt-5 pb-4 flex items-start justify-between gap-4 border-b"
@@ -130,7 +148,14 @@ export function TopicDetail({ item, onClose, onOpenShelf }) {
             </div>
 
             <div className="px-6 pb-6">
-              {link ? (
+              {videoId ? (
+                <p className="text-[13px]" style={{ color: "var(--muted)" }}>
+                  Video won't play?{" "}
+                  <a href={watchUrlOf(videoId)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                    Open it on YouTube
+                  </a>
+                </p>
+              ) : link ? (
                 <a
                   href={link}
                   target="_blank"
