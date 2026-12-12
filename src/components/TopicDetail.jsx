@@ -67,7 +67,7 @@ export function TopicDetail({ item, onClose, onOpenShelf }) {
                     onClose();
                   }}
                   className="text-[14px] font-medium underline-offset-2 hover:underline"
-                  style={{ color: "var(--brass)" }}
+                  style={{ color: "var(--accent-2)" }}
                 >
                   {subjectOf(item)} shelf
                 </button>
@@ -104,7 +104,7 @@ export function TopicDetail({ item, onClose, onOpenShelf }) {
                       >
                         <span
                           className="mt-[0.7em] w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: "var(--brass)" }}
+                          style={{ backgroundColor: "var(--accent-2)" }}
                         />
                         {l}
                       </li>

@@ -48,7 +48,7 @@ export function RecentShelf({ recent, reviews, onOpen, onClear }) {
               style={{
                 backgroundColor: "var(--surface)",
                 border: "1px solid var(--line)",
-                borderLeft: "3px solid var(--brass)",
+                borderLeft: "3px solid var(--accent-2)",
               }}
             >
               <p className="font-book text-[16px] font-semibold leading-snug line-clamp-2" style={{ color: "var(--ink)" }}>

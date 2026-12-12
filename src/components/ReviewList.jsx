@@ -40,7 +40,7 @@ function CatalogCard({ item, onOpen, showSubject }) {
           </p>
         )}
         <p className="mt-2.5 text-[14px] flex flex-wrap items-center gap-x-3 gap-y-1" style={{ color: "var(--muted)" }}>
-          {showSubject && <span style={{ color: "var(--brass)" }}>{subjectOf(item)}</span>}
+          {showSubject && <span style={{ color: "var(--accent-2)" }}>{subjectOf(item)}</span>}
           {scheduleOf(item) && <span>{scheduleOf(item)}</span>}
           {item.link && (
             <span className="inline-flex items-center gap-1">

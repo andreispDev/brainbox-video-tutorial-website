@@ -94,7 +94,7 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
                 }}
                 aria-label={`Open the ${s.name} shelf`}
               >
-                <span className="w-[70%] h-px opacity-50" style={{ backgroundColor: "var(--brass)" }} />
+                <span className="w-[70%] h-px opacity-50" style={{ backgroundColor: "var(--accent-2)" }} />
                 <span
                   className="font-book text-[15px] sm:text-base font-semibold whitespace-nowrap"
                   style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
@@ -102,7 +102,7 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
                   {s.name}
                 </span>
                 <span className="flex flex-col items-center gap-1">
-                  <span className="w-[70%] min-w-6 h-px opacity-50" style={{ backgroundColor: "var(--brass)" }} />
+                  <span className="w-[70%] min-w-6 h-px opacity-50" style={{ backgroundColor: "var(--accent-2)" }} />
                   <span className="text-xs font-bold tabular-nums" style={{ color: "var(--accent-ink)", opacity: 0.75 }}>
                     {s.items.length || "–"}
                   </span>

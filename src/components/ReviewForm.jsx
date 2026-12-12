@@ -141,7 +141,7 @@ export function ReviewForm({ onAdd, open, onClose }) {
                     className="text-xs font-semibold"
                     style={{ color: "var(--muted)" }}
                   >
-                    Subject <span style={{ color: "var(--brass)" }}>*</span>
+                    Subject <span style={{ color: "var(--accent-2)" }}>*</span>
                   </label>
                   <select
                     name="title"
@@ -196,7 +196,7 @@ export function ReviewForm({ onAdd, open, onClose }) {
                   className="text-xs font-semibold"
                   style={{ color: "var(--muted)" }}
                 >
-                  Topic <span style={{ color: "var(--brass)" }}>*</span>
+                  Topic <span style={{ color: "var(--accent-2)" }}>*</span>
                 </label>
                 <textarea
                   name="topic"
