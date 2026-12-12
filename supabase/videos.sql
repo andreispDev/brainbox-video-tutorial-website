@@ -1,7 +1,7 @@
 -- Lessons (YouTube videos) for BrainBox Reviewer.
 -- Run once in Supabase: Dashboard > SQL Editor > New query > paste > Run.
 -- Optional: lessons from the BrainBox channel load on their own. Use this table only to
--- add older or extra videos yourself, in the dashboard Table Editor. Visitors can only read it.
+-- add older or extra videos yourself. Visitors can only read it; run admin.sql so the admin can post.
 
 create table if not exists public.videos (
   id bigint generated always as identity primary key,
@@ -19,4 +19,4 @@ create policy "Anyone can read videos"
   on public.videos for select
   using (true);
 
-revoke insert, update, delete, truncate on public.videos from anon, authenticated;
+revoke insert, update, delete, truncate on public.videos from anon;

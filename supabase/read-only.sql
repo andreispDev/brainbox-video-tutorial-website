@@ -3,8 +3,8 @@
 --
 -- The anon key in the app is public by design, so these database rules are what
 -- actually stop visitors from writing. After this, visitors can only read.
--- You can still add, edit and delete rows in the Supabase dashboard (Table Editor),
--- because the dashboard doesn't go through these rules.
+-- To let the admin account post from the site, run admin.sql after this file.
+-- You can also add, edit and delete rows in the Supabase dashboard (Table Editor).
 
 do $$
 declare
@@ -17,10 +17,11 @@ begin
 
     execute format('alter table public.%I enable row level security', t);
 
-    -- Remove every rule that lets visitors add, edit or delete.
+    -- Remove every rule that lets visitors add, edit or delete (admin rules are kept).
     for p in
       select policyname from pg_policies
       where schemaname = 'public' and tablename = t and cmd <> 'SELECT'
+        and policyname not like 'Admins can %'
     loop
       execute format('drop policy %I on public.%I', p.policyname, t);
     end loop;
@@ -32,8 +33,10 @@ begin
       execute format('create policy %I on public.%I for select using (true)', 'Anyone can read ' || t, t);
     end if;
 
-    -- Second lock: visitors' roles lose write permission on the table itself.
-    execute format('revoke insert, update, delete, truncate on public.%I from anon, authenticated', t);
+    -- Second lock: visitors who aren't signed in lose write permission on the table itself.
+    -- (Signed-in users are still limited by the admin rules from admin.sql.)
+    execute format('revoke insert, update, delete, truncate on public.%I from anon', t);
+    execute format('revoke truncate on public.%I from authenticated', t);
   end loop;
 end $$;
 
