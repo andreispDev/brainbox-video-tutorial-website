@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { hostOf, scheduleOf, subjectOf, topicLines } from "../lib/topics";
+import { safeUrl } from "../lib/guard";
 import { IconCalendar, IconClose, IconExternal, IconShelf } from "./icons";
 
 function Row({ icon, label, children }) {
@@ -29,6 +30,7 @@ export function TopicDetail({ item, onClose, onOpenShelf }) {
 
   const lines = item ? topicLines(item.topic) : [];
   const schedule = item ? scheduleOf(item) : "";
+  const link = item ? safeUrl(item.link) : null;
 
   return (
     <AnimatePresence>
@@ -128,15 +130,15 @@ export function TopicDetail({ item, onClose, onOpenShelf }) {
             </div>
 
             <div className="px-6 pb-6">
-              {item.link ? (
+              {link ? (
                 <a
-                  href={item.link}
+                  href={link}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 h-12 px-5 rounded-full font-bold"
                   style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
                 >
-                  <span className="truncate">Open study material on {hostOf(item.link)}</span>
+                  <span className="truncate">Open study material on {hostOf(link)}</span>
                   <IconExternal size={17} />
                 </a>
               ) : (

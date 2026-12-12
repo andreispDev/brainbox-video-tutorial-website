@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { IconSheet, IconClose } from "./icons";
+import { safeUrl } from "../lib/guard";
 
 const PLAIN = { bg: "var(--tint)", text: "var(--ink-soft)", border: "var(--line)" };
 const TYPE_COLORS = {
@@ -207,7 +208,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                     </p>
                   </div>
                 )}
-                {selected.link && (
+                {safeUrl(selected.link) && (
                   <div>
                     <p
                       className="text-xs font-medium mb-1"
@@ -216,7 +217,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                       Link
                     </p>
                     <a
-                      href={selected.link}
+                      href={safeUrl(selected.link)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs underline underline-offset-2 break-all transition-opacity hover:opacity-70"

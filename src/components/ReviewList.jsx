@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { scheduleOf, subjectOf, topicHeadline, topicLines } from "../lib/topics";
+import { safeUrl } from "../lib/guard";
 import { IconCard, IconChevronLeft, IconChevronRight, IconLink } from "./icons";
 
 const PAGE_SIZE = 6;
@@ -42,7 +43,7 @@ function CatalogCard({ item, onOpen, showSubject }) {
         <p className="mt-2.5 text-[14px] flex flex-wrap items-center gap-x-3 gap-y-1" style={{ color: "var(--muted)" }}>
           {showSubject && <span style={{ color: "var(--accent-2)" }}>{subjectOf(item)}</span>}
           {scheduleOf(item) && <span>{scheduleOf(item)}</span>}
-          {item.link && (
+          {safeUrl(item.link) && (
             <span className="inline-flex items-center gap-1">
               <IconLink size={14} /> Study link
             </span>
