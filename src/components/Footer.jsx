@@ -13,7 +13,7 @@ export function Footer() {
       <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row sm:items-center gap-5 sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="rounded-[11px] p-[2px]" style={{ backgroundColor: "var(--accent-ink)" }}>
-            <Logo size={34} animate={false} />
+            <Logo size={34} />
           </span>
           <div>
             <p className="font-book text-lg font-bold leading-tight">Eligibook</p>
