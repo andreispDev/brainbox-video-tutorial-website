@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { CSE_SUBJECTS, subjectOf, topicHeadline, scheduleOf } from "../lib/topics";
 import { lookupVideo, thumbnailOf, youtubeIdFrom } from "../lib/youtube";
 import { safeUrl } from "../lib/guard";
+import { EXAM_DATES, examLabel } from "../lib/seasons";
 import {
   currentUser,
   deleteTopic,
@@ -154,6 +155,7 @@ function VideoForm({ onPosted }) {
   const [channel, setChannel] = useState("");
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
+  const [exam, setExam] = useState("");
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const id = youtubeIdFrom(link);
@@ -187,6 +189,7 @@ function VideoForm({ onPosted }) {
         channel: channel || null,
         subject: subject || null,
         description: description.trim() || null,
+        ...(exam ? { exam_date: exam } : {}),
       });
       toast.success("Video posted");
       setLink("");
@@ -194,6 +197,7 @@ function VideoForm({ onPosted }) {
       setChannel("");
       setSubject("");
       setDescription("");
+      setExam("");
       setMissing(false);
       onPosted();
     } catch (err) {
@@ -227,6 +231,17 @@ function VideoForm({ onPosted }) {
           <option value="">Any subject</option>
           {CSE_SUBJECTS.map((s) => (
             <option key={s}>{s}</option>
+          ))}
+        </select>
+      </label>
+      <label className="block">
+        <Label hint="(groups it on the Lessons page)">Exam</Label>
+        <select className={field} style={fieldStyle} value={exam} onChange={(e) => setExam(e.target.value)}>
+          <option value="">Next exam after today</option>
+          {[...EXAM_DATES].reverse().map((d) => (
+            <option key={d} value={d}>
+              {examLabel(d)}
+            </option>
           ))}
         </select>
       </label>
@@ -354,7 +369,10 @@ export function AdminPage({ reviews, videos, onChanged }) {
             <PostedList
               rows={videos}
               empty="None yet. Channel streams don't need posting."
-              label={(v) => ({ title: v.title, meta: v.subject || "Any subject" })}
+              label={(v) => ({
+                title: v.title,
+                meta: [v.subject || "Any subject", v.exam_date && `${examLabel(v.exam_date)} exam`].filter(Boolean).join(", "),
+              })}
               onDelete={(v) => remove("video", v)}
             />
           </Panel>

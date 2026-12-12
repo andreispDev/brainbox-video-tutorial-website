@@ -20,3 +20,6 @@ create policy "Anyone can read videos"
   using (true);
 
 revoke insert, update, delete, truncate on public.videos from anon;
+
+-- Which exam a hand-posted video is for (empty = the next exam after it was posted).
+alter table public.videos add column if not exists exam_date date;
