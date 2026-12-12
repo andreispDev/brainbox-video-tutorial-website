@@ -1,20 +1,17 @@
 import { motion } from "framer-motion";
 import { shelvesFrom } from "../lib/topics";
 import { Mascot } from "./Mascot";
-import { IconShelf } from "./icons";
+import { IconGlasses } from "./icons";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
+// The five parts of the Civil Service Exam, as listed on the reviewer cover.
 const FALLBACK = [
-  "Analytical",
-  "General Info",
-  "Numerical",
-  "Verbal",
-  "Verbal & Numerical",
+  "Verbal Ability",
+  "Analytical Ability",
+  "Clerical Ability",
+  "Numerical Ability",
+  "General Information",
 ].map((name) => ({ name, items: [] }));
-
-// Spine heights and tones vary so the shelf reads as real books.
-const HEIGHTS = [92, 80, 100, 86, 96, 78, 90];
-const TONES = [1, 0.82, 0.92, 0.7, 0.86, 0.76, 0.95];
 
 export function Intro({ reviews, loading, onStart, onOpenShelf }) {
   const shelves = reviews.length ? shelvesFrom(reviews) : FALLBACK;
@@ -22,120 +19,122 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
 
   return (
     <main className="min-h-screen flex flex-col">
-      <header className="max-w-5xl w-full mx-auto px-5 pt-6 flex items-center gap-2.5">
-        <span style={{ color: "var(--accent)" }}>
-          <IconShelf size={22} />
-        </span>
-        <span className="font-book text-lg font-bold" style={{ color: "var(--ink)" }}>
-          BrainBox Reviewer
-        </span>
-        <div className="ml-auto">
-          <ThemeSwitcher />
+      {/* Navy band, like the top of the reviewer cover */}
+      <header style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}>
+        <div className="max-w-5xl mx-auto px-5 h-[68px] flex items-center gap-4">
+          <div className="leading-none">
+            <p className="font-wide text-[19px] font-black">BRAINBOX</p>
+            <p className="text-[10.5px] tracking-[0.18em] mt-1 opacity-80">TUTORIAL AND REVIEW CENTER</p>
+          </div>
+          <div className="ml-auto rounded-full" style={{ backgroundColor: "var(--surface)" }}>
+            <ThemeSwitcher />
+          </div>
         </div>
       </header>
 
-      <section className="max-w-5xl w-full mx-auto px-5 pt-14 sm:pt-20 pb-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] items-end">
-        <div>
-          <h1
-            className="font-book text-[2.6rem] sm:text-[3.4rem] leading-[1.05] font-bold"
-            style={{ color: "var(--ink)", letterSpacing: "-0.01em" }}
+      {/* Cover */}
+      <section className="relative overflow-hidden" style={{ backgroundColor: "var(--surface)" }}>
+        <div
+          className="hex-pattern absolute inset-x-0 bottom-0 h-[70%] pointer-events-none"
+          style={{
+            WebkitMaskImage: "linear-gradient(to top, black 10%, transparent)",
+            maskImage: "linear-gradient(to top, black 10%, transparent)",
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
+          style={{ background: "linear-gradient(to top, var(--sky), transparent)", opacity: 0.6 }}
+          aria-hidden="true"
+        />
+
+        <div className="relative max-w-5xl mx-auto px-5 pt-14 sm:pt-20 pb-16 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
           >
-            Every review topic, shelved by subject.
-          </h1>
-          <p
-            className="font-book mt-5 text-lg sm:text-xl leading-relaxed max-w-[34ch]"
-            style={{ color: "var(--ink-soft)" }}
-          >
-            BrainBox is a small reading room for your CS Engineering and
-            general exam review. Each week's topics are filed like a library
-            catalog, so you always know what to study, when, and where to find
-            the material.
+            <h1 className="font-book font-black leading-[0.92]" style={{ color: "var(--accent)" }}>
+              <span className="block text-[3rem] sm:text-[5.2rem]">CIVIL SERVICE</span>
+              <span className="block mt-3 text-[12px] sm:text-[15px] font-extrabold tracking-[0.08em]" style={{ color: "var(--ink)" }}>
+                PROFESSIONAL &amp; SUB-PROFESSIONAL
+              </span>
+              <span className="font-wide block mt-2 text-[1.35rem] sm:text-[2.2rem] font-extrabold" style={{ color: "var(--ink)" }}>
+                EXAM REVIEWER
+              </span>
+            </h1>
+
+            <div className="mt-6 flex items-center justify-center gap-3" style={{ color: "var(--accent-2)" }}>
+              <span className="h-[2px] w-10" style={{ backgroundColor: "var(--accent-2)" }} />
+              <IconGlasses size={30} />
+              <span className="h-[2px] w-10" style={{ backgroundColor: "var(--accent-2)" }} />
+            </div>
+          </motion.div>
+
+          {/* Subjects, stacked like the cover. Each one opens its shelf. */}
+          <ul className="mt-6 space-y-1" aria-label="Subjects">
+            {shelves.map((s) => (
+              <li key={s.name}>
+                <button
+                  onClick={() => onOpenShelf(s.name)}
+                  className="group italic font-bold text-[15px] sm:text-[17px] tracking-[0.06em] uppercase px-2 rounded"
+                  style={{ color: "var(--ink-soft)" }}
+                >
+                  <span className="group-hover:underline underline-offset-4" style={{ textDecorationColor: "var(--accent-2)" }}>
+                    {s.name}
+                  </span>
+                  {s.items.length > 0 && (
+                    <span className="not-italic font-semibold text-[13px] ml-2" style={{ color: "var(--accent-2)" }}>
+                      {s.items.length}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-8 mx-auto max-w-[52ch] text-[17px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
+            The BrainBox reviewer, online. Every week's topics for the Civil Service Exam are filed by subject,
+            so you know what to study, when, and where to find the material.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-7 flex flex-col items-center gap-3">
             <button
               onClick={onStart}
-              className="h-12 px-6 rounded-full text-base font-bold transition-transform active:scale-[0.98]"
-              style={{
-                backgroundColor: "var(--accent)",
-                color: "var(--accent-ink)",
-              }}
+              className="h-12 px-8 rounded-full text-base font-bold transition-transform active:scale-[0.98]"
+              style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
             >
-              Browse the shelves
+              Start reviewing
             </button>
             <p className="text-[15px]" style={{ color: "var(--muted)" }}>
               {loading
-                ? "Opening the catalog…"
+                ? "Loading topics…"
                 : reviews.length
-                  ? `${reviews.length} topics on ${shelves.length} shelves${weeks ? ` across ${weeks} weeks` : ""}`
-                  : "The catalog is empty. Add your first topic inside."}
+                  ? `${reviews.length} topics in ${shelves.length} subjects${weeks ? ` across ${weeks} weeks` : ""}`
+                  : "No topics yet. Add the first one inside."}
             </p>
           </div>
         </div>
-
-        {/* The bookshelf: one spine per subject */}
-        <div>
-          <div className="flex items-end gap-1.5 sm:gap-2 px-2" role="list" aria-label="Subjects">
-            {shelves.slice(0, 7).map((s, i) => (
-              <motion.button
-                role="listitem"
-                key={s.name}
-                onClick={() => onOpenShelf(s.name)}
-                initial={{ y: 24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.08 * i, type: "spring", stiffness: 260, damping: 22 }}
-                whileHover={{ y: -10 }}
-                className="group relative flex-1 min-w-0 rounded-t-[6px] rounded-b-[2px] flex flex-col items-center justify-between py-3"
-                style={{
-                  height: `${HEIGHTS[i % HEIGHTS.length] * 2.4}px`,
-                  backgroundColor: `color-mix(in srgb, var(--accent) ${TONES[i % TONES.length] * 100}%, var(--ink))`,
-                  color: "var(--accent-ink)",
-                  maxWidth: 84,
-                }}
-                aria-label={`Open the ${s.name} shelf`}
-              >
-                <span className="w-[70%] h-px opacity-50" style={{ backgroundColor: "var(--accent-2)" }} />
-                <span
-                  className="font-book text-[15px] sm:text-base font-semibold whitespace-nowrap"
-                  style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-                >
-                  {s.name}
-                </span>
-                <span className="flex flex-col items-center gap-1">
-                  <span className="w-[70%] min-w-6 h-px opacity-50" style={{ backgroundColor: "var(--accent-2)" }} />
-                  <span className="text-xs font-bold tabular-nums" style={{ color: "var(--accent-ink)", opacity: 0.75 }}>
-                    {s.items.length || "–"}
-                  </span>
-                </span>
-              </motion.button>
-            ))}
-          </div>
-          <div className="h-3 rounded-sm" style={{ backgroundColor: "var(--ink-soft)" }} />
-          <p className="mt-3 text-[15px]" style={{ color: "var(--muted)" }}>
-            Pull a book to open that subject.
-          </p>
-        </div>
+        {/* Maroon edge, the UP touch */}
+        <div className="relative h-2" style={{ backgroundColor: "var(--accent-2)" }} />
       </section>
 
-      <section
-        className="mt-auto border-t"
-        style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}
-      >
-        <div className="max-w-5xl mx-auto px-5 py-10 grid gap-10 md:grid-cols-[1.3fr_1fr]">
+      <section className="flex-1" style={{ backgroundColor: "var(--bg)" }}>
+        <div className="max-w-5xl mx-auto px-5 py-12 grid gap-10 md:grid-cols-[1.3fr_1fr]">
           <div>
-            <h2 className="font-book text-2xl font-bold" style={{ color: "var(--ink)" }}>
-              How studying here works
+            <h2 className="font-book text-2xl font-extrabold" style={{ color: "var(--ink)" }}>
+              How to use this reviewer
             </h2>
             <ol className="mt-5 space-y-4">
               {[
-                ["Pick a shelf.", "Subjects like Analytical or Numerical each have their own shelf."],
+                ["Pick a subject.", "Verbal, Analytical, Clerical, Numerical and General Information each have their own shelf."],
                 ["Open a topic card.", "It tells you what to review, the week and day it's scheduled, and links to the material."],
                 ["Come back anytime.", "Cards you've opened wait for you under Recently opened."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-4">
                   <span
-                    className="font-book shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold"
-                    style={{ border: "1px solid var(--line-strong)", color: "var(--accent)" }}
+                    className="font-book shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-extrabold"
+                    style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
                   >
                     {i + 1}
                   </span>
@@ -149,8 +148,8 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
           <div className="md:pt-2">
             <Mascot
               tips={[
-                "Hoo! I'm Dewey, your librarian. Tap me any time for a study tip.",
-                "Not sure where to begin? Start with this week's shelf and one card.",
+                "Hoo! I'm Dewey, your review buddy. Tap me any time for a study tip.",
+                "Not sure where to begin? Start with this week's subject and one card.",
                 "Read a card, close it, then explain it out loud. That's how it sticks.",
               ]}
             />
