@@ -1,19 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import { ReviewForm } from "./components/ReviewForm";
 import { ReviewList } from "./components/ReviewList";
-import { WorksheetForm } from "./components/WorksheetForm";
-import { WorksheetList } from "./components/WorksheetList";
 import { Intro } from "./components/Intro";
 import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
-import { NotFoundPage, PrivacyPage, TermsPage } from "./components/InfoPages";
-import { LessonsPage } from "./components/LessonsPage";
 import { VideoPlayer } from "./components/VideoPlayer";
 import { AddVideoForm } from "./components/AddVideoForm";
 import { getVideos, createVideo } from "./services/videoService";
+
+// Pages people open less often load on demand, so the main page downloads less.
+const WorksheetForm = lazy(() => import("./components/WorksheetForm").then((m) => ({ default: m.WorksheetForm })));
+const WorksheetList = lazy(() => import("./components/WorksheetList").then((m) => ({ default: m.WorksheetList })));
+const LessonsPage = lazy(() => import("./components/LessonsPage").then((m) => ({ default: m.LessonsPage })));
+const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.TermsPage })));
+const NotFoundPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.NotFoundPage })));
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
 import { IconPlus, IconSearch, IconShelf } from "./components/icons";
@@ -215,6 +219,7 @@ export default function App() {
         </div>
       </header>
 
+      <Suspense fallback={<main className="flex-1" />}>
       {route.view === "privacy" ? (
         <PrivacyPage />
       ) : route.view === "terms" ? (
@@ -333,6 +338,7 @@ export default function App() {
           </main>
         </div>
       )}
+      </Suspense>
 
       <ReviewForm open={openReviewForm} onClose={() => setOpenReviewForm(false)} onAdd={handleAddReview} />
       <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} />
