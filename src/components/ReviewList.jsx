@@ -56,7 +56,7 @@ function CatalogCard({ item, onOpen, showSubject }) {
   );
 }
 
-export function ReviewList({ reviews = [], onOpen, onAdd, showSubject = true, emptyHint }) {
+export function ReviewList({ reviews = [], onOpen, showSubject = true, emptyHint }) {
   const [page, setPage] = useState(1);
   const totalPages = Math.max(1, Math.ceil(reviews.length / PAGE_SIZE));
   const current = Math.min(page, totalPages);
@@ -79,17 +79,8 @@ export function ReviewList({ reviews = [], onOpen, onAdd, showSubject = true, em
           This shelf is empty
         </p>
         <p className="text-[15px] mt-1" style={{ color: "var(--muted)" }}>
-          {emptyHint || "Add a topic to start filling it."}
+          {emptyHint || "New topics will appear here once they're scheduled."}
         </p>
-        {onAdd && (
-          <button
-            onClick={onAdd}
-            className="mt-4 h-10 px-5 rounded-full text-[15px] font-bold"
-            style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-          >
-            Add a topic
-          </button>
-        )}
       </div>
     );
   }

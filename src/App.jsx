@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Toaster } from "react-hot-toast";
-import { ReviewForm } from "./components/ReviewForm";
 import { ReviewList } from "./components/ReviewList";
 import { Intro } from "./components/Intro";
 import { ShelfNav } from "./components/ShelfNav";
@@ -9,8 +8,7 @@ import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
 import { VideoPlayer } from "./components/VideoPlayer";
-import { AddVideoForm } from "./components/AddVideoForm";
-import { getVideos, createVideo, getChannelVideos, mergeVideos } from "./services/videoService";
+import { getVideos, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
 const WorksheetForm = lazy(() => import("./components/WorksheetForm").then((m) => ({ default: m.WorksheetForm })));
@@ -22,7 +20,7 @@ const NotFoundPage = lazy(() => import("./components/InfoPages").then((m) => ({ 
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
 import { IconPlus, IconSearch, IconShelf } from "./components/icons";
-import { getReviews, createReview } from "./services/reviewService";
+import { getReviews } from "./services/reviewService";
 import { shelvesFrom, subjectOf } from "./lib/topics";
 
 // Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf,
@@ -61,10 +59,7 @@ export default function App() {
   const [addedVideos, setAddedVideos] = useState([]);
   const [channelVideos, setChannelVideos] = useState([]);
   const [videosLoading, setVideosLoading] = useState(true);
-  const [videosMissing, setVideosMissing] = useState(false);
   const [playing, setPlaying] = useState(null);
-  const [openVideoForm, setOpenVideoForm] = useState(false);
-  const [openReviewForm, setOpenReviewForm] = useState(false);
   const [openWorksheetForm, setOpenWorksheetForm] = useState(false);
   const [search, setSearch] = useState("");
   const [week, setWeek] = useState("All");
@@ -101,16 +96,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [route.view]);
 
-  async function loadReviews() {
-    try {
-      setReviews(await getReviews());
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
     getReviews()
       .then(setReviews)
@@ -119,23 +104,10 @@ export default function App() {
     // Lessons come from two places: the BrainBox channel feed and videos added by hand.
     Promise.allSettled([
       getChannelVideos().then(setChannelVideos),
-      getVideos()
-        .then(setAddedVideos)
-        .catch((e) => setVideosMissing(/schema cache|does not exist/i.test(e?.message || ""))),
+      // Videos the admin adds in Supabase (optional: skipped if the table doesn't exist).
+      getVideos().then(setAddedVideos),
     ]).finally(() => setVideosLoading(false));
   }, []);
-
-  async function handleAddVideo(video) {
-    const saved = await createVideo(video);
-    setAddedVideos((prev) => [saved, ...prev]);
-    setVideosMissing(false);
-  }
-
-  async function handleAddReview(data) {
-    await createReview(data);
-    await loadReviews();
-    setOpenReviewForm(false);
-  }
 
   function handleAddWorksheet(data) {
     setWorksheets((prev) => [...prev, { id: Date.now(), createdAt: new Date().toISOString(), ...data }]);
@@ -247,9 +219,7 @@ export default function App() {
         <LessonsPage
           videos={videos}
           loading={videosLoading}
-          missingTable={videosMissing}
           onPlay={setPlaying}
-          onAdd={() => setOpenVideoForm(true)}
         />
       ) : isWorksheets ? (
         <main className="w-full flex-1 max-w-3xl mx-auto px-5 py-8">
@@ -298,13 +268,6 @@ export default function App() {
                       }`}
                 </p>
               </div>
-              <button
-                onClick={() => setOpenReviewForm(true)}
-                className="h-10 px-4 rounded-full flex items-center gap-1.5 text-[15px] font-bold"
-                style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-              >
-                <IconPlus size={16} /> Add topic
-              </button>
             </div>
 
             {/* Search + week */}
@@ -347,7 +310,6 @@ export default function App() {
                 key={`${shelf}|${search}|${week}`}
                 reviews={filtered}
                 onOpen={openTopic}
-                onAdd={() => setOpenReviewForm(true)}
                 showSubject={shelf === "All"}
                 emptyHint={search || week !== "All" ? "Nothing matches. Try another word or clear the week filter." : undefined}
               />
@@ -357,10 +319,8 @@ export default function App() {
       )}
       </Suspense>
 
-      <ReviewForm open={openReviewForm} onClose={() => setOpenReviewForm(false)} onAdd={handleAddReview} />
       <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} />
       <VideoPlayer video={playing} onClose={closeVideo} />
-      <AddVideoForm open={openVideoForm} onClose={() => setOpenVideoForm(false)} onAdd={handleAddVideo} />
       <Footer />
     </div>
   );

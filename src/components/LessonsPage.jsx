@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { CSE_SUBJECTS } from "../lib/topics";
 import { VideoCard } from "./VideoCard";
-import { IconPlus, IconVideo } from "./icons";
+import { IconVideo } from "./icons";
 
-export function LessonsPage({ videos, loading, missingTable, onPlay, onAdd }) {
+export function LessonsPage({ videos, loading, onPlay }) {
   const [subject, setSubject] = useState("All");
 
   const subjects = useMemo(() => {
@@ -34,13 +34,6 @@ export function LessonsPage({ videos, loading, missingTable, onPlay, onAdd }) {
             . New streams show up here on their own. Watch them as many times as you need.
           </p>
         </div>
-        <button
-          onClick={onAdd}
-          className="h-10 px-4 rounded-full flex items-center gap-1.5 text-[15px] font-bold"
-          style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-        >
-          <IconPlus size={16} /> Add video
-        </button>
       </div>
 
       {subjects.length > 2 && (
@@ -87,17 +80,8 @@ export function LessonsPage({ videos, loading, missingTable, onPlay, onAdd }) {
               No lessons yet
             </p>
             <p className="text-[15px] mt-1 max-w-[46ch] mx-auto" style={{ color: "var(--muted)" }}>
-              {missingTable
-                ? "The videos table isn't set up yet. Run supabase/videos.sql in your Supabase SQL editor, then add the first video."
-                : "Paste a YouTube link to add the first lesson."}
+              New classes from the BrainBox YouTube channel will show up here.
             </p>
-            <button
-              onClick={onAdd}
-              className="mt-4 h-10 px-5 rounded-full text-[15px] font-bold"
-              style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-            >
-              Add a video
-            </button>
           </div>
         )}
       </div>
