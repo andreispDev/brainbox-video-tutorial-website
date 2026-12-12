@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import { IconClose } from "./icons";
 
 const TYPES = ["Quiz", "Exercise", "Practice Test", "Drill", "Other"];
 
@@ -52,9 +53,9 @@ export function WorksheetForm({ open, onClose, onAdd }) {
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
 
-  const input = `w-full h-[38px] border-[1.5px] border-[#EDE4D8] rounded-xl px-3 text-sm
-    bg-[#FBF8F3] outline-none placeholder-[#B09880] transition-colors
-    focus:border-[#C9B39E] focus:bg-white`;
+  const input = `w-full h-[38px] border border-[var(--line)] rounded-xl px-3 text-sm
+    bg-[var(--bg)] outline-none transition-colors
+    focus:border-[var(--line-strong)] focus:bg-[var(--surface)]`;
 
   return (
     <AnimatePresence>
@@ -74,18 +75,18 @@ export function WorksheetForm({ open, onClose, onAdd }) {
             exit={{ scale: 0.98, opacity: 0, y: 12 }}
             transition={{ duration: 0.15 }}
             className="relative w-full max-w-md rounded-2xl p-5 sm:p-6 z-10 text-sm"
-            style={{ backgroundColor: "#fff", border: "1.5px solid #DDD0C4" }}
+            style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2
                   className="text-[15px] font-semibold"
-                  style={{ color: "#2C1E14" }}
+                  style={{ color: "var(--ink)" }}
                 >
                   New worksheet
                 </h2>
-                <p className="text-xs mt-0.5" style={{ color: "#9C8270" }}>
+                <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>
                   Fill in the worksheet details
                 </p>
               </div>
@@ -93,13 +94,13 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                 type="button"
                 onClick={onClose}
                 className="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg border text-base leading-none transition-colors"
-                style={{ borderColor: "#EDE4D8", color: "#B09880" }}
+                style={{ borderColor: "var(--tint)", color: "var(--muted)" }}
               >
-                ×
+                <IconClose size={14} />
               </button>
             </div>
 
-            <div className="h-px mb-4" style={{ backgroundColor: "#EDE4D8" }} />
+            <div className="h-px mb-4" style={{ backgroundColor: "var(--tint)" }} />
 
             {/* Fields */}
             <div className="space-y-3">
@@ -107,7 +108,7 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                 <div className="space-y-1.5">
                   <label
                     className="text-xs font-medium"
-                    style={{ color: "#7A5C44" }}
+                    style={{ color: "var(--ink-soft)" }}
                   >
                     Title <span className="text-red-400">*</span>
                   </label>
@@ -117,13 +118,13 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                     value={form.title}
                     onChange={handleChange}
                     className={input}
-                    style={{ color: "#2C1E14" }}
+                    style={{ color: "var(--ink)" }}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label
                     className="text-xs font-medium"
-                    style={{ color: "#7A5C44" }}
+                    style={{ color: "var(--ink-soft)" }}
                   >
                     Type
                   </label>
@@ -132,7 +133,7 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                     value={form.type}
                     onChange={handleChange}
                     className={`${input} appearance-none cursor-pointer`}
-                    style={{ color: "#2C1E14" }}
+                    style={{ color: "var(--ink)" }}
                   >
                     {TYPES.map((t) => (
                       <option key={t}>{t}</option>
@@ -144,7 +145,7 @@ export function WorksheetForm({ open, onClose, onAdd }) {
               <div className="space-y-1.5">
                 <label
                   className="text-xs font-medium"
-                  style={{ color: "#7A5C44" }}
+                  style={{ color: "var(--ink-soft)" }}
                 >
                   Subject
                 </label>
@@ -154,14 +155,14 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                   value={form.subject}
                   onChange={handleChange}
                   className={input}
-                  style={{ color: "#2C1E14" }}
+                  style={{ color: "var(--ink)" }}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   className="text-xs font-medium"
-                  style={{ color: "#7A5C44" }}
+                  style={{ color: "var(--ink-soft)" }}
                 >
                   Link
                 </label>
@@ -171,14 +172,14 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                   value={form.link}
                   onChange={handleChange}
                   className={input}
-                  style={{ color: "#2C1E14" }}
+                  style={{ color: "var(--ink)" }}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   className="text-xs font-medium"
-                  style={{ color: "#7A5C44" }}
+                  style={{ color: "var(--ink-soft)" }}
                 >
                   Instructions
                 </label>
@@ -188,12 +189,12 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                   value={form.instructions}
                   onChange={handleChange}
                   className={`${input} !h-20 py-2 resize-none`}
-                  style={{ color: "#2C1E14" }}
+                  style={{ color: "var(--ink)" }}
                 />
               </div>
             </div>
 
-            <div className="h-px my-4" style={{ backgroundColor: "#EDE4D8" }} />
+            <div className="h-px my-4" style={{ backgroundColor: "var(--tint)" }} />
 
             {/* Actions */}
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
@@ -201,7 +202,7 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                 type="button"
                 onClick={onClose}
                 className="w-full sm:w-auto h-[38px] px-4 text-xs rounded-xl border transition-colors"
-                style={{ borderColor: "#EDE4D8", color: "#7A5C44" }}
+                style={{ borderColor: "var(--tint)", color: "var(--ink-soft)" }}
               >
                 Cancel
               </button>
@@ -209,7 +210,7 @@ export function WorksheetForm({ open, onClose, onAdd }) {
                 type="submit"
                 disabled={loading}
                 className="w-full sm:w-auto h-[38px] px-4 text-xs rounded-xl font-medium transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ backgroundColor: "#4A3728", color: "#F5EDE4" }}
+                style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
               >
                 {loading ? "Adding…" : "Add worksheet"}
               </button>

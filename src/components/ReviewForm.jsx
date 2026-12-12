@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import { IconCard, IconClose } from "./icons";
 
 export function ReviewForm({ onAdd, open, onClose }) {
   const [form, setForm] = useState({
@@ -25,11 +26,11 @@ export function ReviewForm({ onAdd, open, onClose }) {
     try {
       setLoading(true);
       await onAdd(form);
-      toast.success("Review added");
+      toast.success("Topic added");
       resetForm();
       onClose();
     } catch {
-      toast.error("Failed to add review");
+      toast.error("Couldn\u2019t add the topic. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -55,7 +56,7 @@ export function ReviewForm({ onAdd, open, onClose }) {
           {/* Backdrop */}
           <div
             className="absolute inset-0"
-            style={{ backgroundColor: "rgba(44, 30, 20, 0.35)" }}
+            style={{ backgroundColor: "var(--shade)" }}
             onClick={onClose}
           />
 
@@ -68,8 +69,8 @@ export function ReviewForm({ onAdd, open, onClose }) {
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="relative w-full max-w-md z-10 rounded-2xl p-5 sm:p-6"
             style={{
-              backgroundColor: "#FBF8F3",
-              border: "1.5px solid #DDD0C4",
+              backgroundColor: "var(--bg)",
+              border: "1px solid var(--line)",
             }}
           >
             {/* Header */}
@@ -77,18 +78,18 @@ export function ReviewForm({ onAdd, open, onClose }) {
               <div className="flex items-center gap-3">
                 <div
                   className="w-9 h-9 rounded-xl flex items-center justify-center text-base flex-shrink-0"
-                  style={{ backgroundColor: "#4A3728" }}
+                  style={{ backgroundColor: "var(--accent)" }}
                 >
-                  📝
+                  <span style={{ color: "var(--accent-ink)" }}><IconCard size={18} /></span>
                 </div>
                 <div>
                   <h2
                     className="text-sm font-semibold leading-tight"
-                    style={{ color: "#2C1E14" }}
+                    style={{ color: "var(--ink)" }}
                   >
-                    Add review item
+                    Add a review topic
                   </h2>
-                  <p className="text-xs mt-0.5" style={{ color: "#9C8270" }}>
+                  <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>
                     Fill in the topic details below
                   </p>
                 </div>
@@ -98,18 +99,18 @@ export function ReviewForm({ onAdd, open, onClose }) {
                 onClick={onClose}
                 className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-base leading-none transition-colors"
                 style={{
-                  border: "1.5px solid #DDD0C4",
-                  color: "#9C8270",
-                  backgroundColor: "#fff",
+                  border: "1px solid var(--line)",
+                  color: "var(--muted)",
+                  backgroundColor: "var(--surface)",
                 }}
               >
-                ×
+                <IconClose size={14} />
               </button>
             </div>
 
             <div
               className="mb-4"
-              style={{ height: "1px", backgroundColor: "#EDE4D8" }}
+              style={{ height: "1px", backgroundColor: "var(--tint)" }}
             />
 
             {/* Fields */}
@@ -117,8 +118,8 @@ export function ReviewForm({ onAdd, open, onClose }) {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label
-                    className="text-xs font-semibold uppercase tracking-wide"
-                    style={{ color: "#9C8270", letterSpacing: "0.06em" }}
+                    className="text-xs font-semibold"
+                    style={{ color: "var(--muted)" }}
                   >
                     Day
                   </label>
@@ -129,18 +130,18 @@ export function ReviewForm({ onAdd, open, onClose }) {
                     onChange={handleChange}
                     className="w-full px-3 py-2.5 text-sm rounded-xl outline-none transition-colors"
                     style={{
-                      backgroundColor: "#fff",
-                      border: "1.5px solid #DDD0C4",
-                      color: "#2C1E14",
+                      backgroundColor: "var(--surface)",
+                      border: "1px solid var(--line)",
+                      color: "var(--ink)",
                     }}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label
-                    className="text-xs font-semibold uppercase tracking-wide"
-                    style={{ color: "#9C8270", letterSpacing: "0.06em" }}
+                    className="text-xs font-semibold"
+                    style={{ color: "var(--muted)" }}
                   >
-                    Subject <span style={{ color: "#C0705A" }}>*</span>
+                    Subject <span style={{ color: "var(--brass)" }}>*</span>
                   </label>
                   <select
                     name="title"
@@ -148,9 +149,9 @@ export function ReviewForm({ onAdd, open, onClose }) {
                     onChange={handleChange}
                     className="w-full px-3 py-2.5 text-sm rounded-xl outline-none transition-colors appearance-none"
                     style={{
-                      backgroundColor: "#fff",
-                      border: "1.5px solid #DDD0C4",
-                      color: form.title ? "#2C1E14" : "#B09880",
+                      backgroundColor: "var(--surface)",
+                      border: "1px solid var(--line)",
+                      color: form.title ? "var(--ink)" : "var(--muted)",
                     }}
                   >
                     <option value="" disabled>
@@ -171,8 +172,8 @@ export function ReviewForm({ onAdd, open, onClose }) {
 
               <div className="space-y-1.5">
                 <label
-                  className="text-xs font-semibold uppercase tracking-wide"
-                  style={{ color: "#9C8270", letterSpacing: "0.06em" }}
+                  className="text-xs font-semibold"
+                  style={{ color: "var(--muted)" }}
                 >
                   Link
                 </label>
@@ -183,31 +184,31 @@ export function ReviewForm({ onAdd, open, onClose }) {
                   onChange={handleChange}
                   className="w-full px-3 py-2.5 text-sm rounded-xl outline-none transition-colors"
                   style={{
-                    backgroundColor: "#fff",
-                    border: "1.5px solid #DDD0C4",
-                    color: "#2C1E14",
+                    backgroundColor: "var(--surface)",
+                    border: "1px solid var(--line)",
+                    color: "var(--ink)",
                   }}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
-                  className="text-xs font-semibold uppercase tracking-wide"
-                  style={{ color: "#9C8270", letterSpacing: "0.06em" }}
+                  className="text-xs font-semibold"
+                  style={{ color: "var(--muted)" }}
                 >
-                  Topic <span style={{ color: "#C0705A" }}>*</span>
+                  Topic <span style={{ color: "var(--brass)" }}>*</span>
                 </label>
                 <textarea
                   name="topic"
-                  placeholder="Write a brief topic of what to review…"
+                  placeholder={"One item per line, e.g.\nRatio and proportion\nWord problems on percent"}
                   value={form.topic}
                   onChange={handleChange}
                   rows={4}
                   className="w-full px-3 py-2.5 text-sm rounded-xl outline-none transition-colors resize-none"
                   style={{
-                    backgroundColor: "#fff",
-                    border: "1.5px solid #DDD0C4",
-                    color: "#2C1E14",
+                    backgroundColor: "var(--surface)",
+                    border: "1px solid var(--line)",
+                    color: "var(--ink)",
                   }}
                 />
               </div>
@@ -215,7 +216,7 @@ export function ReviewForm({ onAdd, open, onClose }) {
 
             <div
               className="mt-4 mb-4"
-              style={{ height: "1px", backgroundColor: "#EDE4D8" }}
+              style={{ height: "1px", backgroundColor: "var(--tint)" }}
             />
 
             {/* Actions */}
@@ -225,9 +226,9 @@ export function ReviewForm({ onAdd, open, onClose }) {
                 onClick={onClose}
                 className="flex-1 sm:flex-none px-4 py-2.5 text-sm font-medium rounded-xl border transition-colors"
                 style={{
-                  borderColor: "#DDD0C4",
-                  color: "#7A5C44",
-                  backgroundColor: "#fff",
+                  borderColor: "var(--line)",
+                  color: "var(--ink-soft)",
+                  backgroundColor: "var(--surface)",
                 }}
               >
                 Cancel
@@ -237,11 +238,11 @@ export function ReviewForm({ onAdd, open, onClose }) {
                 disabled={loading}
                 className="flex-1 px-4 py-2.5 text-sm font-semibold rounded-xl transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{
-                  backgroundColor: "#4A3728",
-                  color: "#F5EDE4",
+                  backgroundColor: "var(--accent)",
+                  color: "var(--accent-ink)",
                 }}
               >
-                {loading ? "Adding…" : "Add review ✓"}
+                {loading ? "Adding…" : "Add topic"}
               </button>
             </div>
           </motion.form>

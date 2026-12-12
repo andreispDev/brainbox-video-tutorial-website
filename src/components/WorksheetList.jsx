@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import { IconSheet, IconClose } from "./icons";
 
+const PLAIN = { bg: "var(--tint)", text: "var(--ink-soft)", border: "var(--line)" };
 const TYPE_COLORS = {
-  Quiz: { bg: "#EEF2FF", text: "#4338CA", border: "#C7D2FE" },
-  Exercise: { bg: "#F0FDF4", text: "#15803D", border: "#BBF7D0" },
-  "Practice Test": { bg: "#FFF7ED", text: "#C2410C", border: "#FED7AA" },
-  Drill: { bg: "#FDF4FF", text: "#7E22CE", border: "#E9D5FF" },
-  Other: { bg: "#EDE4D8", text: "#7A5C44", border: "#D9CABC" },
+  Quiz: PLAIN,
+  Exercise: PLAIN,
+  "Practice Test": PLAIN,
+  Drill: PLAIN,
+  Other: PLAIN,
 };
 
 export function WorksheetList({ worksheets = [], onDelete }) {
@@ -22,11 +24,11 @@ export function WorksheetList({ worksheets = [], onDelete }) {
   if (worksheets.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-3">
-        <span className="text-4xl">📝</span>
-        <p className="text-sm" style={{ color: "#B09880" }}>
+        <span style={{ color: "var(--muted)" }}><IconSheet size={36} /></span>
+        <p className="text-sm" style={{ color: "var(--muted)" }}>
           No worksheets yet
         </p>
-        <p className="text-xs" style={{ color: "#C9B39E" }}>
+        <p className="text-xs" style={{ color: "var(--line-strong)" }}>
           Click "New worksheet" to get started
         </p>
       </div>
@@ -49,14 +51,14 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                 onClick={() => setSelected(item)}
                 className="flex items-center gap-3 p-3.5 rounded-2xl cursor-pointer transition-all active:scale-[0.99]"
                 style={{
-                  backgroundColor: "#fff",
-                  border: "1.5px solid #EDE4D8",
+                  backgroundColor: "var(--surface)",
+                  border: "1px solid var(--line)",
                 }}
                 onMouseEnter={(e) =>
-                  (e.currentTarget.style.borderColor = "#C9B39E")
+                  (e.currentTarget.style.borderColor = "var(--line-strong)")
                 }
                 onMouseLeave={(e) =>
-                  (e.currentTarget.style.borderColor = "#EDE4D8")
+                  (e.currentTarget.style.borderColor = "var(--tint)")
                 }
               >
                 {/* Icon */}
@@ -67,24 +69,20 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                     border: `1px solid ${colors.border}`,
                   }}
                 >
-                  {item.type === "Quiz" && "📋"}
-                  {item.type === "Exercise" && "✏️"}
-                  {item.type === "Practice Test" && "📄"}
-                  {item.type === "Drill" && "🔁"}
-                  {item.type === "Other" && "📎"}
+                  <span style={{ color: colors.text }}><IconSheet size={18} /></span>
                 </div>
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <p
                     className="text-sm font-medium truncate"
-                    style={{ color: "#2C1E14" }}
+                    style={{ color: "var(--ink)" }}
                   >
                     {item.title}
                   </p>
                   <p
                     className="text-xs truncate mt-0.5"
-                    style={{ color: "#9C8270" }}
+                    style={{ color: "var(--muted)" }}
                   >
                     {item.subject || "No subject"} ·{" "}
                     {new Date(item.createdAt).toLocaleDateString()}
@@ -107,7 +105,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                 <svg
                   className="w-4 h-4 flex-shrink-0"
                   fill="none"
-                  stroke="#C9B39E"
+                  stroke="var(--line-strong)"
                   strokeWidth={2}
                   viewBox="0 0 24 24"
                 >
@@ -143,14 +141,14 @@ export function WorksheetList({ worksheets = [], onDelete }) {
               exit={{ scale: 0.98, opacity: 0, y: 12 }}
               transition={{ duration: 0.15 }}
               className="relative w-full max-w-md rounded-2xl p-5 sm:p-6 z-10 text-sm"
-              style={{ backgroundColor: "#fff", border: "1.5px solid #DDD0C4" }}
+              style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
             >
               {/* Modal header */}
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="min-w-0">
                   <h2
                     className="text-[15px] font-semibold truncate"
-                    style={{ color: "#2C1E14" }}
+                    style={{ color: "var(--ink)" }}
                   >
                     {selected.title}
                   </h2>
@@ -172,7 +170,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                       );
                     })()}
                     {selected.subject && (
-                      <span className="text-xs" style={{ color: "#9C8270" }}>
+                      <span className="text-xs" style={{ color: "var(--muted)" }}>
                         {selected.subject}
                       </span>
                     )}
@@ -181,15 +179,15 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                 <button
                   onClick={() => setSelected(null)}
                   className="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg border text-base leading-none transition-colors"
-                  style={{ borderColor: "#EDE4D8", color: "#B09880" }}
+                  style={{ borderColor: "var(--tint)", color: "var(--muted)" }}
                 >
-                  ×
+                  <IconClose size={14} />
                 </button>
               </div>
 
               <div
                 className="h-px mb-4"
-                style={{ backgroundColor: "#EDE4D8" }}
+                style={{ backgroundColor: "var(--tint)" }}
               />
 
               <div className="space-y-3">
@@ -197,13 +195,13 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                   <div>
                     <p
                       className="text-xs font-medium mb-1"
-                      style={{ color: "#9C8270" }}
+                      style={{ color: "var(--muted)" }}
                     >
                       Instructions
                     </p>
                     <p
                       className="text-sm leading-relaxed"
-                      style={{ color: "#4A3728" }}
+                      style={{ color: "var(--accent)" }}
                     >
                       {selected.instructions}
                     </p>
@@ -213,7 +211,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                   <div>
                     <p
                       className="text-xs font-medium mb-1"
-                      style={{ color: "#9C8270" }}
+                      style={{ color: "var(--muted)" }}
                     >
                       Link
                     </p>
@@ -222,20 +220,20 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs underline underline-offset-2 break-all transition-opacity hover:opacity-70"
-                      style={{ color: "#4A3728" }}
+                      style={{ color: "var(--accent)" }}
                     >
-                      {selected.link} ↗
+                      {selected.link}
                     </a>
                   </div>
                 )}
                 <div>
                   <p
                     className="text-xs font-medium mb-1"
-                    style={{ color: "#9C8270" }}
+                    style={{ color: "var(--muted)" }}
                   >
                     Added
                   </p>
-                  <p className="text-xs" style={{ color: "#7A5C44" }}>
+                  <p className="text-xs" style={{ color: "var(--ink-soft)" }}>
                     {new Date(selected.createdAt).toLocaleDateString("en-US", {
                       weekday: "long",
                       year: "numeric",
@@ -248,7 +246,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
 
               <div
                 className="h-px my-4"
-                style={{ backgroundColor: "#EDE4D8" }}
+                style={{ backgroundColor: "var(--tint)" }}
               />
 
               <div className="flex justify-between items-center">
@@ -256,9 +254,9 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                   onClick={() => handleDelete(selected.id)}
                   className="h-[34px] px-3.5 text-xs rounded-xl border transition-colors"
                   style={{
-                    borderColor: "#FED7D7",
-                    color: "#E53E3E",
-                    backgroundColor: "#FFF5F5",
+                    borderColor: "var(--line)",
+                    color: "#a33a2e",
+                    backgroundColor: "transparent",
                   }}
                 >
                   Delete
@@ -266,7 +264,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
                 <button
                   onClick={() => setSelected(null)}
                   className="h-[34px] px-3.5 text-xs rounded-xl border transition-colors"
-                  style={{ borderColor: "#EDE4D8", color: "#7A5C44" }}
+                  style={{ borderColor: "var(--tint)", color: "var(--ink-soft)" }}
                 >
                   Close
                 </button>
