@@ -40,7 +40,7 @@ public/              favicon, app icon and share preview image
 src/
 ├── components/      pages, cards, popups and the Dewey mascot
 ├── lib/             helpers: subjects, YouTube links, link checks, motion presets
-├── services/        Supabase reads and writes for topics and videos
+├── services/        Supabase reads, admin sign-in and posting
 ├── App.jsx          routes and page layout
 ├── index.css        colors and global styles
 └── supabase.js      Supabase client
@@ -48,19 +48,28 @@ supabase/            SQL to set up and protect the database
 vite.config.js       build config, site address, robots.txt, sitemap.xml and 404.html
 ```
 
-Pages use hash links: `#library`, `#library/<subject>`, `#lessons`, `#privacy` and `#terms`. Any
+Pages use hash links: `#library`, `#library/<subject>`, `#lessons`, `#privacy`, `#terms` and `#admin`. Any
 other address shows the 404 page.
 
 ## Adding content
 
-The site is view-only: visitors can read and watch, but can't post. BrainBox adds content in the Supabase dashboard
-(**Table Editor**):
+Visitors can only read and watch. Posting is for the admin account:
 
-- **Topic:** add a row to `reviews` with the subject, topic (one review item per line), week, day and study link.
-- **Lesson video:** new streams on the BrainBox channel show up by themselves. To add an older video, add a row to
-  `videos` with its 11-character YouTube ID and title. The video must be **Public** or **Unlisted**.
+- **Channel streams** from the BrainBox YouTube channel appear by themselves. Nothing to post.
+- **Everything else** (review topics, older or outside videos) is posted by hand at
+  [`/#admin`](https://brainbox-reviewer.vercel.app/#admin). The page isn't linked anywhere on the site. The admin signs
+  in, posts a topic or a YouTube link, and can delete posts. Videos must be **Public** or **Unlisted** on YouTube.
 
-[`supabase/read-only.sql`](supabase/read-only.sql) makes sure visitors can only read both tables.
+### Setting up the admin account
+
+1. In Supabase, go to **Authentication > Sign In / Providers** and turn off **Allow new users to sign up**.
+2. Go to **Authentication > Users > Add user > Create new user**, enter the admin's email and a strong password, and
+   tick **Auto Confirm User**.
+3. In **SQL Editor**, run [`supabase/read-only.sql`](supabase/read-only.sql), then
+   [`supabase/admin.sql`](supabase/admin.sql) with `admin@example.com` replaced by the admin's email.
+
+The database itself enforces this: only accounts in the `admins` table can add, edit or delete, so hiding the page
+isn't what keeps visitors out.
 
 ## Contributing
 
