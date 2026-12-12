@@ -125,23 +125,8 @@ export const IconGlasses = make(
 
 export const IconBookmark = make(<path d="M7 3h10v18l-5-4-5 4z" />);
 
-export const IconLinkedIn = make(
-  <>
-    <rect x="3" y="3" width="18" height="18" rx="3" />
-    <path d="M8 10.5V17M8 7.5v.01M12 17v-6.5M12 13.5c0-1.7 1.2-3 2.7-3s2.3 1 2.3 2.8V17" />
-  </>,
-);
 
-export const IconGitHub = make(
-  <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />,
-);
 
-export const IconMail = make(
-  <>
-    <rect x="3" y="5" width="18" height="14" rx="2" />
-    <path d="m3.5 6.5 8.5 6 8.5-6" />
-  </>,
-);
 
 export const IconPlay = make(<path d="M8 5.5v13l11-6.5z" fill="currentColor" />);
 
