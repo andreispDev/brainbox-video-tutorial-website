@@ -46,8 +46,8 @@ export function PrivacyPage() {
 
       <H>View only</H>
       <p>
-        Visitors can read and watch, but can't post anything. Topics and lessons are added by BrainBox, so we don't
-        collect anything you type.
+        Visitors can read and watch, but can't post anything. Topics and lessons are posted by the BrainBox admin, so
+        we don't collect anything you type. The admin's sign-in is kept in their own browser so they stay signed in.
       </p>
 
       <H>What stays in your browser</H>
