@@ -8,7 +8,7 @@ import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
 import { VideoPlayer } from "./components/VideoPlayer";
-import { Logo } from "./components/Logo";
+import { Brand, Logo } from "./components/Logo";
 import { getVideos, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
@@ -217,9 +217,11 @@ export default function App() {
       <header className="border-b" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}>
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
           <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Boxset home">
-            <Logo size={30} />
-            <span className="font-book text-xl font-bold tracking-tight hidden sm:inline" style={{ color: "var(--ink)" }}>
-              Boxset
+            <span className="sm:hidden">
+              <Logo size={34} />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <Brand height={32} on="var(--surface)" />
             </span>
           </button>
 
