@@ -142,3 +142,12 @@ export const IconMail = make(
     <path d="m3.5 6.5 8.5 6 8.5-6" />
   </>,
 );
+
+export const IconPlay = make(<path d="M8 5.5v13l11-6.5z" fill="currentColor" />);
+
+export const IconVideo = make(
+  <>
+    <rect x="3" y="6" width="13" height="12" rx="2" />
+    <path d="m16 10 5-3v10l-5-3" />
+  </>,
+);
