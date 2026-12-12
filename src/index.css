@@ -1,1 +1,94 @@
 @import "tailwindcss";
+
+/* Theme tokens — every component reads colors from these */
+:root,
+[data-theme="reading"] {
+  --bg: #e9ece4;
+  --surface: #f7f8f3;
+  --tint: #dfe4d8;
+  --line: #cbd2c4;
+  --line-strong: #a9b4a3;
+  --ink: #18221e;
+  --ink-soft: #3c4a43;
+  --muted: #5b6a62;
+  --accent: #1f4a3c;
+  --accent-ink: #f2f4ec;
+  --brass: #a8822f;
+  --shade: rgba(12, 24, 19, 0.45);
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  --bg: #121916;
+  --surface: #1a2420;
+  --tint: #22302a;
+  --line: #2e3c36;
+  --line-strong: #47574f;
+  --ink: #e6e9e1;
+  --ink-soft: #c3cbc2;
+  --muted: #8f9d95;
+  --accent: #c9a452;
+  --accent-ink: #121916;
+  --brass: #c9a452;
+  --shade: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+[data-theme="index"] {
+  --bg: #e6eaf0;
+  --surface: #fbfcfd;
+  --tint: #dde3eb;
+  --line: #c6ceda;
+  --line-strong: #9aa6b6;
+  --ink: #1b2430;
+  --ink-soft: #3a4656;
+  --muted: #5c6878;
+  --accent: #2c3e64;
+  --accent-ink: #f1f4f9;
+  --brass: #8a6d3b;
+  --shade: rgba(16, 24, 40, 0.45);
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Alegreya Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-book {
+  font-family: "Alegreya", Georgia, serif;
+}
+
+input,
+select,
+textarea {
+  color: var(--ink);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
