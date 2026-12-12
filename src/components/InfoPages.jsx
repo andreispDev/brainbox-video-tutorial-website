@@ -40,13 +40,13 @@ export function PrivacyPage() {
   return (
     <Page title="Privacy policy">
       <p>
-        BrainBox Reviewer is a free study site for Civil Service Exam takers. You don't need an account, and we never
+        Pasado is a free study site for Civil Service Exam takers. You don't need an account, and we never
         ask for your name, email or phone number.
       </p>
 
       <H>View only</H>
       <p>
-        Visitors can read and watch, but can't post anything. Topics and lessons are posted by the BrainBox admin, so
+        Visitors can read and watch, but can't post anything. Topics and lessons are posted by the site admin, so
         we don't collect anything you type. The admin's sign-in is kept in their own browser so they stay signed in.
       </p>
 
@@ -70,7 +70,7 @@ export function PrivacyPage() {
 
       <H>Questions or corrections</H>
       <p>
-        To report a mistake or ask about a topic or video, contact BrainBox Tutorial and Review Center.
+        To report a mistake or ask about a topic or video, contact the site admin.
       </p>
     </Page>
   );
@@ -79,7 +79,7 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <Page title="Terms of use">
-      <p>By using BrainBox Reviewer you agree to these terms. They are short on purpose.</p>
+      <p>By using Pasado you agree to these terms. They are short on purpose.</p>
 
       <H>For studying</H>
       <p>
@@ -90,7 +90,7 @@ export function TermsPage() {
 
       <H>Topics and videos</H>
       <p>
-        BrainBox adds and updates the content. Videos stay on YouTube and follow YouTube's terms. Please don't copy the
+        The site admin adds and updates the content. Videos stay on YouTube and follow YouTube's terms. Please don't copy the
         materials to sell or republish them as your own.
       </p>
 

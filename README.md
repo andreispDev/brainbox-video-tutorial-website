@@ -1,13 +1,13 @@
-# BrainBox Reviewer
+# Pasado
 
-**A free Civil Service Exam reviewer: weekly review topics and YouTube lessons, shelved by subject. No account needed.**
+**Pasado is a free Civil Service Exam reviewer: weekly review topics and YouTube lessons, shelved by subject. No account needed.**
 
 **Live site:** https://brainbox-reviewer.vercel.app
 
-![BrainBox Reviewer: Civil Service Exam review, shelved by subject](public/og-image.png)
+![Pasado: Civil Service Exam review, shelved by subject](public/og-image.png)
 
-BrainBox Reviewer is an online companion to the BrainBox Tutorial and Review Center's Civil Service Exam
-(Professional and Sub-Professional) reviewer. Each week's topics are filed like a library catalog, so examinees
+Pasado (Filipino for "passed") is a free online reviewer for the Civil Service Exam (Professional and
+Sub-Professional). Classes come from the BrainBox YouTube channel. Each week's topics are filed like a library catalog, so examinees
 always know what to study, when, and where to find the material.
 
 ## Features
@@ -21,6 +21,8 @@ always know what to study, when, and where to find the material.
   inside the app. Lessons are grouped by exam season (for example, the March 14, 2027 exam), each in its own grid.
   The newest lessons appear on the main page.
 - **Recently opened.** Topics you open are remembered on your device so you can pick up where you left off.
+- **Logo.** An open book with a passing check. The same drawing is the favicon (`public/favicon.svg`) and the
+  header logo (`src/components/Logo.jsx`).
 - **Dewey the owl.** A study buddy with tips. Tap him for another one.
 - **No accounts, no cookies, no tracking.** See the in-app [privacy policy](https://brainbox-reviewer.vercel.app/#privacy).
 
@@ -84,7 +86,7 @@ Issues and pull requests are welcome.
 
 ## Disclaimer
 
-BrainBox Reviewer is a study aid and is not affiliated with the Civil Service Commission. Always check official
+Pasado is a study aid and is not affiliated with the Civil Service Commission. Always check official
 announcements. Videos and linked materials belong to their creators and stay on their original platforms.
 
 ## License

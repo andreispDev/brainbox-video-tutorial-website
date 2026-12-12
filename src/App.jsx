@@ -8,6 +8,7 @@ import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
 import { VideoPlayer } from "./components/VideoPlayer";
+import { Logo } from "./components/Logo";
 import { getVideos, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
@@ -18,7 +19,7 @@ const AdminPage = lazy(() => import("./components/AdminPage").then((m) => ({ def
 const NotFoundPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.NotFoundPage })));
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
-import { IconGrid, IconList, IconSearch, IconShelf } from "./components/icons";
+import { IconGrid, IconList, IconSearch } from "./components/icons";
 import { getReviews } from "./services/reviewService";
 import { postedWithin, shelvesFrom, sortTopics, subjectOf } from "./lib/topics";
 import { EXAM_DATES, examLabel, examOf } from "./lib/seasons";
@@ -121,7 +122,7 @@ export default function App() {
       .then(setReviews)
       .catch(console.error)
       .finally(() => setLoading(false));
-    // Lessons come from two places: the BrainBox channel feed and videos added by hand.
+    // Lessons come from two places: the BrainBox YouTube channel feed and videos added by hand.
     Promise.allSettled([
       getChannelVideos().then(setChannelVideos),
       // Videos the admin adds in Supabase (optional: skipped if the table doesn't exist).
@@ -213,12 +214,10 @@ export default function App() {
       {/* Top bar */}
       <header className="border-b" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}>
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
-          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Back to the introduction">
-            <span style={{ color: "var(--accent)" }}>
-              <IconShelf size={22} />
-            </span>
-            <span className="font-book text-lg font-bold hidden sm:inline" style={{ color: "var(--ink)" }}>
-              BrainBox Reviewer
+          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Pasado home">
+            <Logo size={30} />
+            <span className="font-book text-xl font-bold tracking-tight hidden sm:inline" style={{ color: "var(--ink)" }}>
+              Pasado
             </span>
           </button>
 

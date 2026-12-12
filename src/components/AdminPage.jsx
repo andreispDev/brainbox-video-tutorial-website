@@ -323,7 +323,7 @@ export function AdminPage({ reviews, videos, onChanged }) {
           </h1>
           <p className="mt-1 text-[16px] max-w-[60ch]" style={{ color: "var(--muted)" }}>
             {user && admin
-              ? "Post topics and videos by hand. Streams from the BrainBox channel still appear on their own."
+              ? "Post topics and videos by hand. Streams from the BrainBox YouTube channel still appear on their own."
               : "Sign in with the admin account to post topics and videos."}
           </p>
         </div>

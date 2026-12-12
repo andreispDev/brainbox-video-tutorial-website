@@ -1,4 +1,4 @@
-import { IconShelf } from "./icons";
+import { Logo } from "./Logo";
 
 const LINKS = [
   ["/#library", "Library"],
@@ -12,9 +12,11 @@ export function Footer() {
     <footer style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)", borderTop: "4px solid var(--accent-2)" }}>
       <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row sm:items-center gap-5 sm:justify-between">
         <div className="flex items-center gap-3">
-          <IconShelf size={22} />
+          <span className="rounded-[11px] p-[2px]" style={{ backgroundColor: "var(--accent-ink)" }}>
+            <Logo size={34} animate={false} />
+          </span>
           <div>
-            <p className="font-book text-lg font-bold leading-tight">BrainBox Reviewer</p>
+            <p className="font-book text-lg font-bold leading-tight">Pasado</p>
             <p className="text-[15px] opacity-90">Review topics and lessons for the Civil Service Exam.</p>
           </div>
         </div>

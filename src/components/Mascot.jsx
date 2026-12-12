@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-// Dewey's colors: a brown owl with amber eyes, navy glasses (BrainBox) and a maroon book.
+// Dewey's colors: a brown owl with amber eyes, navy glasses and a maroon book.
 const C = {
   line: "#3b2a1e",
   body: "#8a5a3b",
