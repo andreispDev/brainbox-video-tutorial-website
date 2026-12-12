@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { shelvesFrom } from "../lib/topics";
 import { Mascot } from "./Mascot";
 import { IconShelf } from "./icons";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 const FALLBACK = [
   "Analytical",
@@ -28,6 +29,9 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
         <span className="font-book text-lg font-bold" style={{ color: "var(--ink)" }}>
           BrainBox Reviewer
         </span>
+        <div className="ml-auto">
+          <ThemeSwitcher />
+        </div>
       </header>
 
       <section className="max-w-5xl w-full mx-auto px-5 pt-14 sm:pt-20 pb-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] items-end">

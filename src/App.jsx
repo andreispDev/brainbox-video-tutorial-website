@@ -8,6 +8,7 @@ import { Intro } from "./components/Intro";
 import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
+import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
 import { IconPlus, IconSearch, IconShelf } from "./components/icons";
@@ -181,6 +182,7 @@ export default function App() {
               );
             })}
           </nav>
+          <ThemeSwitcher />
         </div>
       </header>
 
