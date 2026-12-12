@@ -9,6 +9,7 @@ import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
+import { NotFoundPage, PrivacyPage, TermsPage } from "./components/InfoPages";
 import { LessonsPage } from "./components/LessonsPage";
 import { VideoPlayer } from "./components/VideoPlayer";
 import { AddVideoForm } from "./components/AddVideoForm";
@@ -19,11 +20,15 @@ import { IconPlus, IconSearch, IconShelf } from "./components/icons";
 import { getReviews, createReview } from "./services/reviewService";
 import { shelvesFrom, subjectOf } from "./lib/topics";
 
-// Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf, "#worksheets"
+// Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf,
+// "#lessons", "#worksheets", "#privacy", "#terms". Anything else is a 404.
+const VIEWS = ["library", "worksheets", "lessons", "privacy", "terms"];
+
 function readHash() {
-  const [view, shelf] = window.location.hash.replace(/^#/, "").split("/");
+  const onHome = ["/", "/index.html"].includes(window.location.pathname);
+  const [view, shelf] = window.location.hash.replace(/^#\/?/, "").split("/");
   return {
-    view: ["library", "worksheets", "lessons"].includes(view) ? view : "intro",
+    view: !onHome ? "notfound" : !view ? "intro" : VIEWS.includes(view) ? view : "notfound",
     shelf: shelf ? decodeURIComponent(shelf) : "All",
   };
 }
@@ -210,7 +215,13 @@ export default function App() {
         </div>
       </header>
 
-      {route.view === "lessons" ? (
+      {route.view === "privacy" ? (
+        <PrivacyPage />
+      ) : route.view === "terms" ? (
+        <TermsPage />
+      ) : route.view === "notfound" ? (
+        <NotFoundPage onHome={() => window.location.assign("/#library")} />
+      ) : route.view === "lessons" ? (
         <LessonsPage
           videos={videos}
           loading={videosLoading}
