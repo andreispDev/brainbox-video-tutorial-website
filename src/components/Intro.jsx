@@ -61,7 +61,7 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
             className="font-book mt-5 text-lg sm:text-xl leading-relaxed max-w-[34ch]"
             style={{ color: "var(--ink-soft)" }}
           >
-            Pasado is a small reading room for your Civil Service Exam review. Each week's topics are filed like a
+            Eligibook is a small reading room for your Civil Service Exam review. Each week's topics are filed like a
             library catalog, so you always know <Highlight delay={0.9} color="#b9c6ee">what to study</Highlight>, when,
             and where to find the material.
           </p>
@@ -230,7 +230,7 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
           <div className="md:pt-2">
             <Mascot
               tips={[
-                "Hoo! I'm Dewey, Pasado's librarian. Tap me any time for a study tip.",
+                "Hoo! I'm Dewey, Eligibook's librarian. Tap me any time for a study tip.",
                 "Not sure where to begin? Start with this week's shelf and one card.",
                 "Read a card, close it, then explain it out loud. That's how it sticks.",
               ]}

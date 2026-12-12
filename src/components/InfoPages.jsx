@@ -40,7 +40,7 @@ export function PrivacyPage() {
   return (
     <Page title="Privacy policy">
       <p>
-        Pasado is a free study site for Civil Service Exam takers. You don't need an account, and we never
+        Eligibook is a free study site for Civil Service Exam takers. You don't need an account, and we never
         ask for your name, email or phone number.
       </p>
 
@@ -79,7 +79,7 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <Page title="Terms of use">
-      <p>By using Pasado you agree to these terms. They are short on purpose.</p>
+      <p>By using Eligibook you agree to these terms. They are short on purpose.</p>
 
       <H>For studying</H>
       <p>

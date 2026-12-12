@@ -16,7 +16,7 @@ export function Footer() {
             <Logo size={34} animate={false} />
           </span>
           <div>
-            <p className="font-book text-lg font-bold leading-tight">Pasado</p>
+            <p className="font-book text-lg font-bold leading-tight">Eligibook</p>
             <p className="text-[15px] opacity-90">Review topics and lessons for the Civil Service Exam.</p>
           </div>
         </div>

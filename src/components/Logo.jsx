@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 
 /**
- * The Pasado mark: an open book with a passing check. The same drawing is
+ * The Eligibook mark: an open book with a passing check. The same drawing is
  * public/favicon.svg, so the tab icon and the logo always match.
  * On first show the check draws itself; it nudges when hovered.
  */
@@ -49,7 +49,7 @@ export function Brand({ size = 30, showName = true }) {
       <Logo size={size} />
       {showName && (
         <span className="font-book text-xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>
-          Pasado
+          Eligibook
         </span>
       )}
     </span>

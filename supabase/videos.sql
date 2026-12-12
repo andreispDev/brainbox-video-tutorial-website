@@ -1,4 +1,4 @@
--- Lessons (YouTube videos) for Pasado.
+-- Lessons (YouTube videos) for Eligibook.
 -- Run once in Supabase: Dashboard > SQL Editor > New query > paste > Run.
 -- Optional: lessons from the BrainBox channel load on their own. Use this table only to
 -- add older or extra videos yourself. Visitors can only read it; run admin.sql so the admin can post.

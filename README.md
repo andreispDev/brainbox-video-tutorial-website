@@ -1,13 +1,13 @@
-# Pasado
+# Eligibook
 
-**Pasado is a free Civil Service Exam reviewer: weekly review topics and YouTube lessons, shelved by subject. No account needed.**
+**Eligibook is a free Civil Service Exam reviewer: weekly review topics and YouTube lessons, shelved by subject. No account needed.**
 
 **Live site:** https://brainbox-reviewer.vercel.app
 
-![Pasado: Civil Service Exam review, shelved by subject](public/og-image.png)
+![Eligibook: Civil Service Exam review, shelved by subject](public/og-image.png)
 
-Pasado (Filipino for "passed") is a free online reviewer for the Civil Service Exam (Professional and
-Sub-Professional). Classes come from the BrainBox YouTube channel. Each week's topics are filed like a library catalog, so examinees
+Eligibook is a free online reviewer for the Civil Service Exam (Professional and
+Sub-Professional). The name joins "eligible", what passing the exam makes you, with "book". Classes come from the BrainBox YouTube channel. Each week's topics are filed like a library catalog, so examinees
 always know what to study, when, and where to find the material.
 
 ## Features
@@ -86,7 +86,7 @@ Issues and pull requests are welcome.
 
 ## Disclaimer
 
-Pasado is a study aid and is not affiliated with the Civil Service Commission. Always check official
+Eligibook is a study aid and is not affiliated with the Civil Service Commission. Always check official
 announcements. Videos and linked materials belong to their creators and stay on their original platforms.
 
 ## License

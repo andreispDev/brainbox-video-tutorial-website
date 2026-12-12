@@ -214,10 +214,10 @@ export default function App() {
       {/* Top bar */}
       <header className="border-b" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}>
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
-          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Pasado home">
+          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Eligibook home">
             <Logo size={30} />
             <span className="font-book text-xl font-bold tracking-tight hidden sm:inline" style={{ color: "var(--ink)" }}>
-              Pasado
+              Eligibook
             </span>
           </button>
 
