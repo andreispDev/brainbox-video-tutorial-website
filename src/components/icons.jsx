@@ -87,3 +87,20 @@ export const IconVideo = make(
     <path d="m16 10 5-3v10l-5-3" />
   </>,
 );
+
+export const IconGrid = make(
+  <>
+    <rect x="4" y="4" width="7" height="7" rx="1" />
+    <rect x="13" y="4" width="7" height="7" rx="1" />
+    <rect x="4" y="13" width="7" height="7" rx="1" />
+    <rect x="13" y="13" width="7" height="7" rx="1" />
+  </>,
+);
+
+export const IconList = make(
+  <>
+    <rect x="4" y="5" width="5" height="4" rx="1" />
+    <rect x="4" y="15" width="5" height="4" rx="1" />
+    <path d="M12 7h8M12 17h8" />
+  </>,
+);
