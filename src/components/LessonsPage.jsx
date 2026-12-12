@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CSE_SUBJECTS } from "../lib/topics";
+import { seasonsFrom } from "../lib/seasons";
 import { VideoCard } from "./VideoCard";
 import { IconVideo } from "./icons";
 
@@ -12,6 +13,7 @@ export function LessonsPage({ videos, loading, onPlay }) {
   }, [videos]);
 
   const shown = subject === "All" ? videos : videos.filter((v) => v.subject === subject);
+  const seasons = useMemo(() => seasonsFrom(shown), [shown]);
 
   return (
     <main className="w-full flex-1 max-w-6xl mx-auto px-5 py-8">
@@ -66,10 +68,40 @@ export function LessonsPage({ videos, loading, onPlay }) {
             Loading lessons…
           </p>
         ) : shown.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((v) => (
-              <VideoCard key={v.id} video={v} onPlay={onPlay} />
-            ))}
+          <div className="space-y-10">
+            {seasons.map((season) => {
+              const upcoming = season.status === "Upcoming";
+              return (
+                <section key={season.exam ?? "next"} aria-labelledby={`season-${season.exam ?? "next"}`}>
+                  <div
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-3 mb-4 border-b"
+                    style={{ borderColor: upcoming ? "var(--accent)" : "var(--line)" }}
+                  >
+                    <h2 id={`season-${season.exam ?? "next"}`} className="font-book text-2xl font-bold" style={{ color: "var(--ink)" }}>
+                      {season.label}
+                    </h2>
+                    <p className="text-[14px]" style={{ color: "var(--muted)" }}>
+                      <span
+                        className="inline-block mr-2 px-2.5 py-0.5 rounded-full text-[13px] font-bold"
+                        style={
+                          upcoming
+                            ? { backgroundColor: "var(--accent)", color: "var(--accent-ink)" }
+                            : { backgroundColor: "var(--tint)", color: "var(--ink-soft)" }
+                        }
+                      >
+                        {season.status}
+                      </span>
+                      {season.videos.length} {season.videos.length === 1 ? "lesson" : "lessons"}
+                    </p>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {season.videos.map((v) => (
+                      <VideoCard key={v.id} video={v} onPlay={onPlay} />
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         ) : (
           <div className="rounded-xl py-14 px-6 text-center" style={{ border: "1px dashed var(--line-strong)" }}>
