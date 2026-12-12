@@ -163,7 +163,7 @@ export default function App() {
             </span>
           </button>
 
-          <nav className="flex items-center gap-1 ml-auto sm:ml-6" aria-label="Sections">
+          <nav className="flex items-center gap-1 sm:ml-6" aria-label="Sections">
             {[
               ["library", "Library"],
               ["worksheets", "Worksheets"],
@@ -182,7 +182,9 @@ export default function App() {
               );
             })}
           </nav>
-          <ThemeSwitcher />
+          <div className="ml-auto">
+            <ThemeSwitcher />
+          </div>
         </div>
       </header>
 
@@ -209,8 +211,8 @@ export default function App() {
           <WorksheetList worksheets={worksheets} onDelete={(id) => setWorksheets((p) => p.filter((w) => w.id !== id))} />
         </main>
       ) : (
-        <div className="max-w-6xl mx-auto px-5 py-8 grid gap-8 lg:grid-cols-[230px_1fr]">
-          <aside className="lg:sticky lg:top-6 lg:self-start space-y-8">
+        <div className="max-w-6xl mx-auto px-5 py-8 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
+          <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start space-y-8">
             <ShelfNav shelves={shelves} total={reviews.length} active={shelf} onPick={pickShelf} />
             <div className="hidden lg:block">
               <Mascot compact />
