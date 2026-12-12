@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { IconCard, IconClose } from "./icons";
+import { Honeypot } from "./Honeypot";
+import { safeUrl, useSpamGuard } from "../lib/guard";
 
 export function ReviewForm({ onAdd, open, onClose }) {
   const [form, setForm] = useState({
@@ -11,6 +13,12 @@ export function ReviewForm({ onAdd, open, onClose }) {
     topic: "",
   });
   const [loading, setLoading] = useState(false);
+  const [trap, setTrap] = useState("");
+  const guard = useSpamGuard("topic");
+
+  useEffect(() => {
+    if (open) guard.start();
+  }, [open, guard]);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -19,13 +27,22 @@ export function ReviewForm({ onAdd, open, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title || !form.topic) {
-      toast.error("Title and topic are required");
-      return;
-    }
+    const blocked = guard.check(trap);
+    if (blocked) return toast.error(blocked);
+    if (!form.title) return toast.error("Pick a subject for this topic.");
+    if (!form.topic.trim()) return toast.error("Write what to review for this topic.");
+    if (form.topic.length > 2000) return toast.error("Keep the topic under 2,000 characters.");
+    if (form.day_name.length > 20) return toast.error("Write the day as a single word, like Monday.");
+    if (form.link && !safeUrl(form.link)) return toast.error("The link must start with https://");
     try {
       setLoading(true);
-      await onAdd(form);
+      await onAdd({
+        ...form,
+        day_name: form.day_name.trim(),
+        topic: form.topic.trim(),
+        link: safeUrl(form.link) || "",
+      });
+      guard.sent();
       toast.success("Topic added");
       resetForm();
       onClose();
@@ -113,6 +130,8 @@ export function ReviewForm({ onAdd, open, onClose }) {
               style={{ height: "1px", backgroundColor: "var(--tint)" }}
             />
 
+            <Honeypot value={trap} onChange={setTrap} />
+
             {/* Fields */}
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
@@ -125,6 +144,7 @@ export function ReviewForm({ onAdd, open, onClose }) {
                   </label>
                   <input
                     name="day_name"
+                    maxLength={20}
                     placeholder="e.g. Monday"
                     value={form.day_name}
                     onChange={handleChange}
@@ -180,6 +200,8 @@ export function ReviewForm({ onAdd, open, onClose }) {
                 </label>
                 <input
                   name="link"
+                  type="url"
+                  inputMode="url"
                   placeholder="https://"
                   value={form.link}
                   onChange={handleChange}
@@ -201,6 +223,7 @@ export function ReviewForm({ onAdd, open, onClose }) {
                 </label>
                 <textarea
                   name="topic"
+                  maxLength={2000}
                   placeholder={"One item per line, e.g.\nRatio and proportion\nWord problems on percent"}
                   value={form.topic}
                   onChange={handleChange}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { IconClose } from "./icons";
+import { safeUrl } from "../lib/guard";
 
 const TYPES = ["Quiz", "Exercise", "Practice Test", "Drill", "Other"];
 
@@ -28,18 +29,16 @@ export function WorksheetForm({ open, onClose, onAdd }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title) {
-      toast.error("Title is required");
-      return;
-    }
+    if (!form.title.trim()) return toast.error("Give the worksheet a title.");
+    if (form.link && !safeUrl(form.link)) return toast.error("The link must start with https://");
     try {
       setLoading(true);
-      await onAdd(form);
+      await onAdd({ ...form, title: form.title.trim(), link: safeUrl(form.link) || "" });
       toast.success("Worksheet added");
       resetForm();
       onClose();
     } catch {
-      toast.error("Failed to add worksheet");
+      toast.error("Couldn\u2019t add the worksheet. Try again.");
     } finally {
       setLoading(false);
     }

@@ -4,6 +4,8 @@ import toast from "react-hot-toast";
 import { lookupVideo, thumbnailOf, youtubeIdFrom } from "../lib/youtube";
 import { CSE_SUBJECTS } from "../lib/topics";
 import { IconClose, IconVideo } from "./icons";
+import { Honeypot } from "./Honeypot";
+import { useSpamGuard } from "../lib/guard";
 
 const field = "w-full px-3.5 py-2.5 text-[15px] rounded-xl outline-none";
 const fieldStyle = { backgroundColor: "var(--bg)", border: "1px solid var(--line)" };
@@ -16,6 +18,12 @@ export function AddVideoForm({ open, onClose, onAdd }) {
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState("idle"); // idle | looking | found | missing
   const [saving, setSaving] = useState(false);
+  const [trap, setTrap] = useState("");
+  const guard = useSpamGuard("video");
+
+  useEffect(() => {
+    if (open) guard.start();
+  }, [open, guard]);
 
   const id = youtubeIdFrom(link);
 
@@ -56,6 +64,8 @@ export function AddVideoForm({ open, onClose, onAdd }) {
 
   async function submit(e) {
     e.preventDefault();
+    const blocked = guard.check(trap);
+    if (blocked) return toast.error(blocked);
     if (!id) return toast.error("Paste a YouTube link, like youtu.be/…");
     if (!title.trim()) return toast.error("Add a title for this video.");
     try {
@@ -67,6 +77,7 @@ export function AddVideoForm({ open, onClose, onAdd }) {
         subject: subject || null,
         description: description.trim() || null,
       });
+      guard.sent();
       toast.success("Video added");
       reset();
       onClose();
@@ -129,6 +140,8 @@ export function AddVideoForm({ open, onClose, onAdd }) {
                 <IconClose size={16} />
               </button>
             </div>
+
+            <Honeypot value={trap} onChange={setTrap} />
 
             <div className="mt-5 space-y-4">
               <label className="block">
