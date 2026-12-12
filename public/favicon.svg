@@ -1,22 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Dewey the owl in a graduation cap, on BrainBox navy with a maroon edge -->
-  <defs><clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath></defs>
-  <g clip-path="url(#tile)">
-  <rect width="64" height="64" fill="#7b1113"/>
-  <rect y="56" width="64" height="8" fill="#1f3a8a"/>
-  <g stroke="#3b2a1e" stroke-width="2" stroke-linejoin="round">
-    <path d="M14 30c0-10 8-15 18-15s18 5 18 15v26H14z" fill="#8a5a3b"/>
-    <circle cx="23.5" cy="33" r="8" fill="#f5e9d6"/>
-    <circle cx="40.5" cy="33" r="8" fill="#f5e9d6"/>
-    <circle cx="23.5" cy="33" r="4.8" fill="#f2b233"/>
-    <circle cx="40.5" cy="33" r="4.8" fill="#f2b233"/>
-    <circle cx="24" cy="33" r="2.2" fill="#3b2a1e" stroke="none"/>
-    <circle cx="41" cy="33" r="2.2" fill="#3b2a1e" stroke="none"/>
-    <path d="M29.5 41l2.5 4.5 2.5-4.5z" fill="#e8892b"/>
-    <path d="M21 13v5c0 2.5 5 4 11 4s11-1.5 11-4v-5" fill="#1b2238" stroke="#0e1324"/>
-    <path d="M32 3 56 11 32 19 8 11z" fill="#1b2238" stroke="#0e1324"/>
-  </g>
-  <path d="M32 11 50 13v9" fill="none" stroke="#f2b233" stroke-width="2.2" stroke-linecap="round"/>
-  <rect x="47.5" y="21" width="5" height="5" rx="1" fill="#f2b233"/>
-  </g>
+  <rect width="64" height="64" rx="15" fill="#7b1113"/>
+  <path d="M32 24c-6-4.2-13.5-5.2-21-4v27c7.5-1.2 15 0 21 4z" fill="#fbf7ef"/>
+  <path d="M32 24c6-4.2 13.5-5.2 21-4v27c-7.5-1.2-15 0-21 4z" fill="#f0dcdc"/>
+  <path d="M32 24v27" stroke="#c4a2a3" stroke-width="1.2"/>
+  <path d="M15 27.5c4-.5 8 0 12 1.8M15 33c4-.5 8 0 12 1.8M15 38.5c4-.5 8 0 12 1.8" stroke="#c4a2a3" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <path d="M35 33.5l6.5 7L55 15" stroke="#f2b233" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </svg>
