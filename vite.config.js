@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import channelHandler from "./api/channel.js";
 
 // Set this to the live address (no trailing slash). It fills in the share tags,
 // robots.txt and sitemap.xml at build time.
@@ -41,7 +42,17 @@ function siteFiles() {
   };
 }
 
+/** Runs the Vercel function in /api/channel during `npm run dev` too. */
+function devApi() {
+  return {
+    name: "dev-api",
+    configureServer(server) {
+      server.middlewares.use("/api/channel", (req, res) => channelHandler(req, res));
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), siteFiles()],
+  plugins: [react(), tailwindcss(), siteFiles(), devApi()],
 });
