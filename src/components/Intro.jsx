@@ -2,14 +2,15 @@ import { motion } from "framer-motion";
 import { shelvesFrom } from "../lib/topics";
 import { Mascot } from "./Mascot";
 import { Footer } from "./Footer";
-import { IconShelf } from "./icons";
+import { VideoCard } from "./VideoCard";
+import { IconShelf, IconVideo } from "./icons";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 // Spine heights and tones vary so the shelf reads as real books.
 const HEIGHTS = [92, 80, 100, 86, 96, 78, 90];
 const TONES = [1, 0.82, 0.92, 0.7, 0.86, 0.76, 0.95];
 
-export function Intro({ reviews, loading, onStart, onOpenShelf }) {
+export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onPlay, onSeeLessons }) {
   const shelves = shelvesFrom(reviews);
   const weeks = new Set(reviews.map((r) => r.week).filter(Boolean)).size;
 
@@ -113,6 +114,35 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
           </p>
         </div>
       </section>
+
+      {videos.length > 0 && (
+        <section className="max-w-5xl w-full mx-auto px-5 pb-12" aria-labelledby="recent-videos">
+          <div className="flex items-end justify-between gap-4 mb-4">
+            <h2
+              id="recent-videos"
+              className="flex items-center gap-2 font-book text-2xl font-bold"
+              style={{ color: "var(--ink)" }}
+            >
+              <span style={{ color: "var(--accent-2)" }}>
+                <IconVideo size={22} />
+              </span>
+              Recently added lessons
+            </h2>
+            <button
+              onClick={onSeeLessons}
+              className="shrink-0 text-[15px] font-medium underline underline-offset-2"
+              style={{ color: "var(--accent)" }}
+            >
+              See all {videos.length} {videos.length === 1 ? "lesson" : "lessons"}
+            </button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {videos.slice(0, 3).map((v) => (
+              <VideoCard key={v.id} video={v} onPlay={onPlay} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section
         className="mt-auto border-t"
