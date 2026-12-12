@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Toaster } from "react-hot-toast";
-import { ReviewList } from "./components/ReviewList";
+import { LatestPosts, ReviewList } from "./components/ReviewList";
 import { Intro } from "./components/Intro";
 import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
@@ -18,9 +18,10 @@ const AdminPage = lazy(() => import("./components/AdminPage").then((m) => ({ def
 const NotFoundPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.NotFoundPage })));
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
-import { IconSearch, IconShelf } from "./components/icons";
+import { IconGrid, IconList, IconSearch, IconShelf } from "./components/icons";
 import { getReviews } from "./services/reviewService";
-import { shelvesFrom, subjectOf } from "./lib/topics";
+import { postedWithin, shelvesFrom, sortTopics, subjectOf } from "./lib/topics";
+import { EXAM_DATES, examLabel, examOf } from "./lib/seasons";
 
 // Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf,
 // "#lessons", "#privacy", "#terms", "#admin" (not linked). Anything else is a 404.
@@ -50,6 +51,23 @@ function go(view, shelf = "All") {
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
+/** A compact labelled dropdown for the library filters. */
+function Select({ label, value, onChange, children }) {
+  return (
+    <label>
+      <span className="sr-only">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-10 pl-3.5 pr-8 rounded-full text-[14px] outline-none cursor-pointer"
+        style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)", color: "var(--ink)" }}
+      >
+        {children}
+      </select>
+    </label>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState(readHash);
   const [reviews, setReviews] = useState([]);
@@ -60,6 +78,11 @@ export default function App() {
   const [playing, setPlaying] = useState(null);
   const [search, setSearch] = useState("");
   const [week, setWeek] = useState("All");
+  const [exam, setExam] = useState("All");
+  const [posted, setPosted] = useState(0); // days; 0 = any time
+  const [order, setOrder] = useState("newest");
+  const [groupBy, setGroupBy] = useState("exam");
+  const [view, setView] = useState(() => localStorage.getItem("bb-view") || "grid");
   const [selected, setSelected] = useState(null);
   const searchRef = useRef(null);
   const { recent, remember, clear: clearRecent } = useRecent();
@@ -134,7 +157,7 @@ export default function App() {
 
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
-    return reviews.filter((r) => {
+    const list = reviews.filter((r) => {
       const hay = [subjectOf(r), r.topic, r.day_name, r.week && `week ${r.week}`]
         .filter(Boolean)
         .join(" ")
@@ -142,10 +165,28 @@ export default function App() {
       return (
         (!s || hay.includes(s)) &&
         (shelf === "All" || subjectOf(r) === shelf) &&
-        (week === "All" || String(r.week) === week)
+        (week === "All" || String(r.week) === week) &&
+        (exam === "All" || String(examOf(r)) === exam) &&
+        postedWithin(r, posted)
       );
     });
-  }, [reviews, search, shelf, week]);
+    return sortTopics(list, order);
+  }, [reviews, search, shelf, week, exam, posted, order]);
+
+  const filtering = !!search || week !== "All" || exam !== "All" || posted !== 0;
+  const latest = useMemo(() => sortTopics(reviews, "newest").slice(0, 3), [reviews]);
+
+  function chooseView(v) {
+    setView(v);
+    localStorage.setItem("bb-view", v);
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setWeek("All");
+    setExam("All");
+    setPosted(0);
+  }
 
   if (route.view === "intro") {
     return (
@@ -239,13 +280,13 @@ export default function App() {
                   {loading
                     ? "Opening the catalog…"
                     : `${filtered.length} ${filtered.length === 1 ? "topic" : "topics"}${
-                        search || week !== "All" ? " match your filters" : " on this shelf"
+                        filtering ? " match your filters" : " on this shelf"
                       }`}
                 </p>
               </div>
             </div>
 
-            {/* Search + week */}
+            {/* Search */}
             <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
               <label className="relative flex-1">
                 <span className="sr-only">Search topics</span>
@@ -262,31 +303,78 @@ export default function App() {
                   style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
                 />
               </label>
-              <label className="sm:w-44">
-                <span className="sr-only">Filter by week</span>
-                <select
-                  value={week}
-                  onChange={(e) => setWeek(e.target.value)}
-                  className="w-full h-11 px-4 rounded-full text-[15px] outline-none cursor-pointer"
-                  style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
-                >
-                  <option value="All">Every week</option>
-                  {weekOptions.map((w) => (
-                    <option key={w} value={String(w)}>
-                      Week {w}
-                    </option>
-                  ))}
-                </select>
-              </label>
             </div>
 
-            <div className="mt-6">
+            {/* Filters, sort, grouping and view */}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Select label="Exam" value={exam} onChange={setExam}>
+                <option value="All">Every exam</option>
+                {[...EXAM_DATES].reverse().map((d) => (
+                  <option key={d} value={d}>
+                    {examLabel(d)} exam
+                  </option>
+                ))}
+              </Select>
+              <Select label="Week" value={week} onChange={setWeek}>
+                <option value="All">Every week</option>
+                {weekOptions.map((w) => (
+                  <option key={w} value={String(w)}>
+                    Week {w}
+                  </option>
+                ))}
+              </Select>
+              <Select label="Posted" value={String(posted)} onChange={(v) => setPosted(Number(v))}>
+                <option value="0">Posted any time</option>
+                <option value="7">Past 7 days</option>
+                <option value="30">Past 30 days</option>
+                <option value="90">Past 3 months</option>
+              </Select>
+              <Select label="Sort" value={order} onChange={setOrder}>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="schedule">By week and day</option>
+              </Select>
+              <Select label="Group" value={groupBy} onChange={setGroupBy}>
+                <option value="exam">Group by exam</option>
+                <option value="month">Group by month posted</option>
+                <option value="week">Group by week</option>
+                <option value="none">No groups</option>
+              </Select>
+              {filtering && (
+                <button onClick={clearFilters} className="h-10 px-3 text-[14px] font-bold underline underline-offset-2" style={{ color: "var(--accent)" }}>
+                  Clear filters
+                </button>
+              )}
+              <div className="ml-auto flex rounded-full p-1" style={{ border: "1px solid var(--line)", backgroundColor: "var(--surface)" }} role="group" aria-label="View">
+                {[
+                  ["grid", "Grid", IconGrid],
+                  ["list", "List", IconList],
+                ].map(([key, label, Icon]) => (
+                  <button
+                    key={key}
+                    onClick={() => chooseView(key)}
+                    aria-pressed={view === key}
+                    className="h-8 px-3 rounded-full flex items-center gap-1.5 text-[14px]"
+                    style={view === key ? { backgroundColor: "var(--accent)", color: "var(--accent-ink)", fontWeight: 700 } : { color: "var(--ink-soft)" }}
+                  >
+                    <Icon size={16} /> {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-8">
+              {!loading && shelf === "All" && !filtering && reviews.length > 3 && (
+                <LatestPosts items={latest} view={view} onOpen={openTopic} />
+              )}
               <ReviewList
-                key={`${shelf}|${search}|${week}`}
+                key={`${shelf}|${search}|${week}|${exam}|${posted}|${order}|${groupBy}|${view}`}
                 reviews={filtered}
                 onOpen={openTopic}
                 showSubject={shelf === "All"}
-                emptyHint={search || week !== "All" ? "Nothing matches. Try another word or clear the week filter." : undefined}
+                groupBy={groupBy}
+                view={view}
+                emptyHint={filtering ? "Nothing matches. Try another word or clear the filters." : undefined}
               />
             </div>
           </main>
