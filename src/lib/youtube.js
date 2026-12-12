@@ -29,8 +29,10 @@ export function youtubeIdFrom(input = "") {
 export const thumbnailOf = (id, size = "hqdefault") => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 export const watchUrlOf = (id) => `https://www.youtube.com/watch?v=${id}`;
 // Privacy-enhanced embed: YouTube sets no cookies until the viewer presses play.
-export const embedUrlOf = (id, start = 0) =>
-  `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1${start ? `&start=${start}` : ""}`;
+export const embedUrlOf = (id, { start = 0, autoplay = false } = {}) =>
+  `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${autoplay ? "&autoplay=1" : ""}${
+    start ? `&start=${start}` : ""
+  }`;
 
 /** Title and channel for a public or unlisted video. Returns null for private or deleted videos. */
 export async function lookupVideo(id) {
