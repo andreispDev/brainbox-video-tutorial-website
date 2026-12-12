@@ -32,48 +32,6 @@ always know what to study, when, and where to find the material.
 - YouTube's privacy-enhanced embed player (`youtube-nocookie.com`) and public oEmbed endpoint (no API key)
 - Hosted on [Vercel](https://vercel.com)
 
-## Getting started
-
-You need [Node.js](https://nodejs.org) 20 or later.
-
-```bash
-git clone https://github.com/andreispDev/Brainbox-Reviewer.git
-cd Brainbox-Reviewer
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. The app connects to the public BrainBox Supabase project by default.
-
-| Command           | What it does                                     |
-| ----------------- | ------------------------------------------------ |
-| `npm run dev`     | Start the dev server with hot reload             |
-| `npm run build`   | Build for production into `dist/`                |
-| `npm run preview` | Serve the production build locally               |
-| `npm run lint`    | Check the code with ESLint                       |
-
-### Use your own Supabase project
-
-1. Create a project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run the files in [`supabase/`](supabase):
-   - [`videos.sql`](supabase/videos.sql) creates the `videos` table for lessons.
-   - [`reviews-hardening.sql`](supabase/reviews-hardening.sql) locks the `reviews` table to read and add only, with
-     length and link checks.
-3. Create a `.env` file in the project root:
-
-   ```env
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key
-   ```
-
-The anon key is meant to be public. Row level security rules in Supabase decide what it can do, so never put the
-`service_role` key in the app.
-
-### Site address
-
-`SITE_URL` in [`vite.config.js`](vite.config.js) sets the address used for share previews, `robots.txt` and
-`sitemap.xml`. Change it if you deploy somewhere else.
-
 ## Project structure
 
 ```text
@@ -86,7 +44,7 @@ src/
 ├── index.css        colors and global styles
 └── supabase.js      Supabase client
 supabase/            SQL to set up and protect the database
-vite.config.js       build config; writes robots.txt, sitemap.xml and 404.html
+vite.config.js       build config, site address, robots.txt, sitemap.xml and 404.html
 ```
 
 Pages use hash links: `#library`, `#library/<subject>`, `#lessons`, `#worksheets`, `#privacy` and `#terms`. Any
@@ -101,15 +59,9 @@ other address shows the 404 page.
 Both forms have spam protection: a hidden field that only bots fill in, a minimum time before sending, and a short
 wait between submissions.
 
-## Deploying
-
-The site deploys on Vercel from the `main` branch. Vercel detects Vite automatically: the build command is
-`npm run build` and the output folder is `dist`. GitHub Actions runs a build on every push and pull request to check
-that it still builds.
-
 ## Contributing
 
-Issues and pull requests are welcome. Run `npm run lint` and `npm run build` before you open a pull request.
+Issues and pull requests are welcome.
 
 ## Disclaimer
 
