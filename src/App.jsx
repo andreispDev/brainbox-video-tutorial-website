@@ -8,6 +8,8 @@ import { Intro } from "./components/Intro";
 import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
 import { Mascot } from "./components/Mascot";
+import { RecentShelf } from "./components/RecentShelf";
+import { useRecent } from "./lib/useRecent";
 import { IconPlus, IconSearch, IconShelf } from "./components/icons";
 import { getReviews, createReview } from "./services/reviewService";
 import { shelvesFrom, subjectOf } from "./lib/topics";
@@ -42,6 +44,7 @@ export default function App() {
   const [week, setWeek] = useState("All");
   const [selected, setSelected] = useState(null);
   const searchRef = useRef(null);
+  const { recent, remember, clear: clearRecent } = useRecent();
 
   useEffect(() => {
     const onHash = () => setRoute(readHash());
@@ -94,7 +97,13 @@ export default function App() {
     setOpenWorksheetForm(false);
   }
 
-  const openTopic = useCallback((item) => setSelected(item), []);
+  const openTopic = useCallback(
+    (item) => {
+      setSelected(item);
+      remember(item);
+    },
+    [remember],
+  );
   const closeTopic = useCallback(() => setSelected(null), []);
   const pickShelf = useCallback((name) => go("library", name), []);
 
@@ -207,6 +216,8 @@ export default function App() {
           </aside>
 
           <main className="min-w-0">
+            <RecentShelf recent={recent} reviews={reviews} onOpen={openTopic} onClear={clearRecent} />
+
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
