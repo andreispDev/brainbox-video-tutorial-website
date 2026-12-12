@@ -166,6 +166,7 @@ export function ReviewForm({ onAdd, open, onClose }) {
                     <option value="Numerical Ability">
                       Numerical Ability Only
                     </option>
+                    <option value="Clerical Ability">Clerical Ability</option>
                   </select>
                 </div>
               </div>

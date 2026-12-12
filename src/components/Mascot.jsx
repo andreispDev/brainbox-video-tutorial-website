@@ -51,7 +51,7 @@ export function Owl({ size = 72, blink = false, className = "" }) {
 }
 
 const DEFAULT_TIPS = [
-  "Hoo! I'm Dewey. Every subject sits on its own shelf. Pick one on the left.",
+  "Hoo! I'm Dewey. Each Civil Service Exam subject has its own shelf. Pick one to start.",
   "Open a card to see exactly what to review, its week and day, and a study link.",
   "Topics you open land in Recently opened, so you can pick up where you left off.",
   "Press / to jump to search. Try a word from your notes, like 'percent' or 'analogy'.",
