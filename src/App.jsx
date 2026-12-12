@@ -1,280 +1,285 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Toaster } from "react-hot-toast";
 import { ReviewForm } from "./components/ReviewForm";
 import { ReviewList } from "./components/ReviewList";
 import { WorksheetForm } from "./components/WorksheetForm";
 import { WorksheetList } from "./components/WorksheetList";
-import { Toaster } from "react-hot-toast";
+import { Intro } from "./components/Intro";
+import { ShelfNav } from "./components/ShelfNav";
+import { TopicDetail } from "./components/TopicDetail";
+import { Mascot } from "./components/Mascot";
+import { IconPlus, IconSearch, IconShelf } from "./components/icons";
 import { getReviews, createReview } from "./services/reviewService";
+import { shelvesFrom, subjectOf } from "./lib/topics";
 
-const SUBJECTS = [
-  "All",
-  "Analytical",
-  "General Info",
-  "Verbal",
-  "Verbal & Numerical",
-  "Numerical",
-];
+// Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf, "#worksheets"
+function readHash() {
+  const [view, shelf] = window.location.hash.replace(/^#/, "").split("/");
+  return {
+    view: view === "library" || view === "worksheets" ? view : "intro",
+    shelf: shelf ? decodeURIComponent(shelf) : "All",
+  };
+}
 
-const selectClass = `
-  h-[38px] border-[1.5px] border-[#EDE4D8] rounded-xl px-3 text-sm
-  bg-[#FBF8F3] outline-none appearance-none cursor-pointer transition-colors
-  focus:border-[#C9B39E] focus:bg-white
-`;
+function go(view, shelf = "All") {
+  const hash =
+    view === "intro" ? "" : view === "library" && shelf !== "All" ? `library/${encodeURIComponent(shelf)}` : view;
+  if (window.location.hash.replace(/^#/, "") !== hash) {
+    window.location.hash = hash;
+    if (!hash) history.replaceState(null, "", window.location.pathname);
+  }
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
 
 export default function App() {
-  const [tab, setTab] = useState("reviews");
+  const [route, setRoute] = useState(readHash);
   const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [worksheets, setWorksheets] = useState([]);
   const [openReviewForm, setOpenReviewForm] = useState(false);
   const [openWorksheetForm, setOpenWorksheetForm] = useState(false);
   const [search, setSearch] = useState("");
-  const [subject, setSubject] = useState("All");
   const [week, setWeek] = useState("All");
+  const [selected, setSelected] = useState(null);
+  const searchRef = useRef(null);
 
   useEffect(() => {
-    loadReviews();
+    const onHash = () => setRoute(readHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [route.view]);
+
+  // Press "/" to jump to search
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /input|textarea|select/i.test(document.activeElement?.tagName);
+      if (e.key === "/" && !typing && route.view === "library") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [route.view]);
 
   async function loadReviews() {
     try {
-      const data = await getReviews();
-      setReviews(data);
+      setReviews(await getReviews());
     } catch (e) {
       console.error(e);
+    } finally {
+      setLoading(false);
     }
   }
 
+  useEffect(() => {
+    getReviews()
+      .then(setReviews)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
   async function handleAddReview(data) {
-    try {
-      await createReview(data);
-      await loadReviews();
-      setOpenReviewForm(false);
-    } catch (e) {
-      console.error(e);
-    }
+    await createReview(data);
+    await loadReviews();
+    setOpenReviewForm(false);
   }
 
   function handleAddWorksheet(data) {
-    setWorksheets((prev) => [
-      ...prev,
-      { id: Date.now(), createdAt: new Date().toISOString(), ...data },
-    ]);
+    setWorksheets((prev) => [...prev, { id: Date.now(), createdAt: new Date().toISOString(), ...data }]);
     setOpenWorksheetForm(false);
   }
 
-  function handleDeleteWorksheet(id) {
-    setWorksheets((prev) => prev.filter((w) => w.id !== id));
+  const openTopic = useCallback((item) => setSelected(item), []);
+  const closeTopic = useCallback(() => setSelected(null), []);
+  const pickShelf = useCallback((name) => go("library", name), []);
+
+  const shelves = useMemo(() => shelvesFrom(reviews), [reviews]);
+  const shelf = route.shelf;
+
+  const weekOptions = useMemo(
+    () => [...new Set(reviews.map((r) => r.week).filter(Boolean))].sort((a, b) => Number(a) - Number(b)),
+    [reviews],
+  );
+
+  const filtered = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    return reviews.filter((r) => {
+      const hay = [subjectOf(r), r.topic, r.day_name, r.week && `week ${r.week}`]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return (
+        (!s || hay.includes(s)) &&
+        (shelf === "All" || subjectOf(r) === shelf) &&
+        (week === "All" || String(r.week) === week)
+      );
+    });
+  }, [reviews, search, shelf, week]);
+
+  if (route.view === "intro") {
+    return (
+      <>
+        <Toaster position="top-right" />
+        <Intro
+          reviews={reviews}
+          loading={loading}
+          onStart={() => go("library")}
+          onOpenShelf={pickShelf}
+        />
+      </>
+    );
   }
 
-  const filteredReviews = reviews.filter((review) => {
-    const s = search.toLowerCase();
-    const matchesSearch =
-      review.category?.toLowerCase().includes(s) ||
-      review.description?.toLowerCase().includes(s) ||
-      review.day_name?.toLowerCase().includes(s);
-    const matchesSubject = subject === "All" || review.category === subject;
-    const matchesWeek = week === "All" || String(review.week) === week;
-    return matchesSearch && matchesSubject && matchesWeek;
-  });
-
-  const weekOptions = [
-    ...new Set(reviews.map((r) => r.week).filter(Boolean)),
-  ].sort((a, b) => Number(a) - Number(b));
-
-  const isReviews = tab === "reviews";
+  const isWorksheets = route.view === "worksheets";
 
   return (
-    <div
-      className="min-h-screen px-4 py-6"
-      style={{ backgroundColor: "#FBF8F3" }}
-    >
-      <div className="max-w-xl mx-auto">
-        <Toaster position="top-right" />
+    <div className="min-h-screen">
+      <Toaster position="top-right" />
 
-        {/* Header */}
-        <div className="flex items-center justify-between mb-5 gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-lg"
-              style={{ backgroundColor: "#4A3728" }}
-            >
-              🧠
-            </div>
-            <div className="min-w-0">
-              <h1
-                className="text-[15px] font-semibold leading-tight tracking-tight truncate"
-                style={{ color: "#2C1E14" }}
-              >
-                BrainBox Reviewer
+      {/* Top bar */}
+      <header className="border-b" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}>
+        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
+          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Back to the introduction">
+            <span style={{ color: "var(--accent)" }}>
+              <IconShelf size={22} />
+            </span>
+            <span className="font-book text-lg font-bold hidden sm:inline" style={{ color: "var(--ink)" }}>
+              BrainBox Reviewer
+            </span>
+          </button>
+
+          <nav className="flex items-center gap-1 ml-auto sm:ml-6" aria-label="Sections">
+            {[
+              ["library", "Library"],
+              ["worksheets", "Worksheets"],
+            ].map(([key, label]) => {
+              const on = route.view === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => go(key)}
+                  aria-current={on ? "page" : undefined}
+                  className="h-9 px-3.5 rounded-full text-[15px] transition-colors"
+                  style={on ? { backgroundColor: "var(--tint)", color: "var(--ink)", fontWeight: 700 } : { color: "var(--muted)" }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {isWorksheets ? (
+        <main className="max-w-3xl mx-auto px-5 py-8">
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
+                Worksheets
               </h1>
-              <p
-                className="text-xs mt-0.5 truncate"
-                style={{ color: "#9C8270" }}
-              >
-                CS Engineering &amp; General Review
+              <p className="mt-1 text-[16px]" style={{ color: "var(--muted)" }}>
+                Quizzes, drills and practice tests you've set aside. They stay on this device until you reload.
               </p>
             </div>
-          </div>
-          <span
-            className="flex-shrink-0 text-xs font-medium px-3 py-1.5 rounded-full border whitespace-nowrap"
-            style={{
-              backgroundColor: "#EDE4D8",
-              borderColor: "#D9CABC",
-              color: "#7A5C44",
-            }}
-          >
-            {isReviews ? filteredReviews.length : worksheets.length}{" "}
-            {isReviews
-              ? `topic${filteredReviews.length !== 1 ? "s" : ""}`
-              : `sheet${worksheets.length !== 1 ? "s" : ""}`}
-          </span>
-        </div>
-
-        {/* Tabs */}
-        <div
-          className="flex gap-1 p-1 rounded-2xl mb-4"
-          style={{ backgroundColor: "#EDE4D8" }}
-        >
-          {[
-            { key: "reviews", label: "📚 Reviews" },
-            { key: "worksheets", label: "📝 Worksheets" },
-          ].map(({ key, label }) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              className="flex-1 h-9 rounded-xl text-sm font-medium transition-all"
-              style={
-                tab === key
-                  ? {
-                      backgroundColor: "#fff",
-                      color: "#2C1E14",
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-                    }
-                  : { backgroundColor: "transparent", color: "#9C8270" }
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {/* Filter bar — reviews only */}
-        {isReviews && (
-          <div
-            className="flex items-center gap-2 p-2.5 rounded-2xl mb-5 flex-wrap sm:flex-nowrap"
-            style={{ backgroundColor: "#fff", border: "1.5px solid #DDD0C4" }}
-          >
-            <div className="relative flex-1 min-w-0" style={{ minWidth: 120 }}>
-              <span
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"
-                style={{ color: "#B09880" }}
-              >
-                🔍
-              </span>
-              <input
-                type="text"
-                placeholder="Search topics…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-[38px] pl-8 pr-3 text-sm rounded-xl border-[1.5px] outline-none transition-colors"
-                style={{
-                  backgroundColor: "#FBF8F3",
-                  borderColor: "#EDE4D8",
-                  color: "#2C1E14",
-                }}
-              />
-            </div>
-
-            <div
-              className="w-px h-6 flex-shrink-0 hidden sm:block"
-              style={{ backgroundColor: "#EDE4D8" }}
-            />
-
-            <select
-              value={week}
-              onChange={(e) => setWeek(e.target.value)}
-              className={selectClass}
-              style={{ color: week === "All" ? "#B09880" : "#2C1E14" }}
-            >
-              <option value="All">All weeks</option>
-              {weekOptions.map((w) => (
-                <option key={w} value={String(w)}>
-                  Week {w}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              className={selectClass}
-              style={{ color: subject === "All" ? "#B09880" : "#2C1E14" }}
-            >
-              {SUBJECTS.map((s) => (
-                <option key={s} value={s}>
-                  {s === "All" ? "All subjects" : s}
-                </option>
-              ))}
-            </select>
-
-            <div
-              className="w-px h-6 flex-shrink-0 hidden sm:block"
-              style={{ backgroundColor: "#EDE4D8" }}
-            />
-
-            <button
-              onClick={() => setOpenReviewForm(true)}
-              className="flex-shrink-0 h-[38px] flex items-center gap-1.5 text-sm font-medium px-4 rounded-xl transition-opacity active:opacity-80"
-              style={{ backgroundColor: "#4A3728", color: "#F5EDE4" }}
-            >
-              ＋ Add
-            </button>
-          </div>
-        )}
-
-        {/* Worksheet toolbar */}
-        {!isReviews && (
-          <div className="flex justify-end mb-5">
             <button
               onClick={() => setOpenWorksheetForm(true)}
-              className="h-[38px] flex items-center gap-1.5 text-sm font-medium px-4 rounded-xl transition-opacity active:opacity-80"
-              style={{ backgroundColor: "#4A3728", color: "#F5EDE4" }}
+              className="shrink-0 h-10 px-4 rounded-full flex items-center gap-1.5 text-[15px] font-bold"
+              style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
             >
-              ＋ New worksheet
+              <IconPlus size={16} /> New worksheet
             </button>
           </div>
-        )}
+          <WorksheetForm open={openWorksheetForm} onClose={() => setOpenWorksheetForm(false)} onAdd={handleAddWorksheet} />
+          <WorksheetList worksheets={worksheets} onDelete={(id) => setWorksheets((p) => p.filter((w) => w.id !== id))} />
+        </main>
+      ) : (
+        <div className="max-w-6xl mx-auto px-5 py-8 grid gap-8 lg:grid-cols-[230px_1fr]">
+          <aside className="lg:sticky lg:top-6 lg:self-start space-y-8">
+            <ShelfNav shelves={shelves} total={reviews.length} active={shelf} onPick={pickShelf} />
+            <div className="hidden lg:block">
+              <Mascot compact />
+            </div>
+          </aside>
 
-        <p
-          className="text-[10px] font-semibold uppercase tracking-widest mb-3"
-          style={{ color: "#B09880", letterSpacing: "0.07em" }}
-        >
-          {isReviews ? "Review items" : "Worksheet items"}
-        </p>
+          <main className="min-w-0">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
+                  {shelf === "All" ? "All subjects" : shelf}
+                </h1>
+                <p className="mt-1 text-[16px]" style={{ color: "var(--muted)" }}>
+                  {loading
+                    ? "Opening the catalog…"
+                    : `${filtered.length} ${filtered.length === 1 ? "topic" : "topics"}${
+                        search || week !== "All" ? " match your filters" : " on this shelf"
+                      }`}
+                </p>
+              </div>
+              <button
+                onClick={() => setOpenReviewForm(true)}
+                className="h-10 px-4 rounded-full flex items-center gap-1.5 text-[15px] font-bold"
+                style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
+              >
+                <IconPlus size={16} /> Add topic
+              </button>
+            </div>
 
-        {isReviews ? (
-          <>
-            <ReviewForm
-              open={openReviewForm}
-              onClose={() => setOpenReviewForm(false)}
-              onAdd={handleAddReview}
-            />
-            <ReviewList reviews={filteredReviews} />
-          </>
-        ) : (
-          <>
-            <WorksheetForm
-              open={openWorksheetForm}
-              onClose={() => setOpenWorksheetForm(false)}
-              onAdd={handleAddWorksheet}
-            />
-            <WorksheetList
-              worksheets={worksheets}
-              onDelete={handleDeleteWorksheet}
-            />
-          </>
-        )}
-      </div>
+            {/* Search + week */}
+            <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
+              <label className="relative flex-1">
+                <span className="sr-only">Search topics</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }}>
+                  <IconSearch size={17} />
+                </span>
+                <input
+                  ref={searchRef}
+                  type="search"
+                  placeholder="Search topics, subjects or days   ( / )"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full h-11 pl-10 pr-3 rounded-full text-[15px] outline-none"
+                  style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
+                />
+              </label>
+              <label className="sm:w-44">
+                <span className="sr-only">Filter by week</span>
+                <select
+                  value={week}
+                  onChange={(e) => setWeek(e.target.value)}
+                  className="w-full h-11 px-4 rounded-full text-[15px] outline-none cursor-pointer"
+                  style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
+                >
+                  <option value="All">Every week</option>
+                  {weekOptions.map((w) => (
+                    <option key={w} value={String(w)}>
+                      Week {w}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="mt-6">
+              <ReviewList
+                key={`${shelf}|${search}|${week}`}
+                reviews={filtered}
+                onOpen={openTopic}
+                onAdd={() => setOpenReviewForm(true)}
+                showSubject={shelf === "All"}
+                emptyHint={search || week !== "All" ? "Nothing matches. Try another word or clear the week filter." : undefined}
+              />
+            </div>
+          </main>
+        </div>
+      )}
+
+      <ReviewForm open={openReviewForm} onClose={() => setOpenReviewForm(false)} onAdd={handleAddReview} />
+      <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} />
     </div>
   );
 }
