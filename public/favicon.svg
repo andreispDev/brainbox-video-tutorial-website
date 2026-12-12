@@ -2,8 +2,8 @@
   <!-- Dewey the owl in a graduation cap, on BrainBox navy with a maroon edge -->
   <defs><clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath></defs>
   <g clip-path="url(#tile)">
-  <rect width="64" height="64" fill="#1f3a8a"/>
-  <rect y="56" width="64" height="8" fill="#7b1113"/>
+  <rect width="64" height="64" fill="#7b1113"/>
+  <rect y="56" width="64" height="8" fill="#1f3a8a"/>
   <g stroke="#3b2a1e" stroke-width="2" stroke-linejoin="round">
     <path d="M14 30c0-10 8-15 18-15s18 5 18 15v26H14z" fill="#8a5a3b"/>
     <circle cx="23.5" cy="33" r="8" fill="#f5e9d6"/>
