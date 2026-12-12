@@ -72,13 +72,6 @@ export const IconCalendar = make(
 export const IconChevronLeft = make(<path d="m15 6-6 6 6 6" />);
 export const IconChevronRight = make(<path d="m9 6 6 6-6 6" />);
 
-export const IconSheet = make(
-  <>
-    <path d="M6 3h9l4 4v14H6z" />
-    <path d="M15 3v4h4M9 12h7M9 16h5" />
-  </>,
-);
-
 export const IconCard = make(
   <>
     <rect x="3" y="5" width="18" height="14" rx="1.5" />

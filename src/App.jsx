@@ -11,21 +11,19 @@ import { VideoPlayer } from "./components/VideoPlayer";
 import { getVideos, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
-const WorksheetForm = lazy(() => import("./components/WorksheetForm").then((m) => ({ default: m.WorksheetForm })));
-const WorksheetList = lazy(() => import("./components/WorksheetList").then((m) => ({ default: m.WorksheetList })));
 const LessonsPage = lazy(() => import("./components/LessonsPage").then((m) => ({ default: m.LessonsPage })));
 const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.TermsPage })));
 const NotFoundPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.NotFoundPage })));
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
-import { IconPlus, IconSearch, IconShelf } from "./components/icons";
+import { IconSearch, IconShelf } from "./components/icons";
 import { getReviews } from "./services/reviewService";
 import { shelvesFrom, subjectOf } from "./lib/topics";
 
 // Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf,
-// "#lessons", "#worksheets", "#privacy", "#terms". Anything else is a 404.
-const VIEWS = ["library", "worksheets", "lessons", "privacy", "terms"];
+// "#lessons", "#privacy", "#terms". Anything else is a 404.
+const VIEWS = ["library", "lessons", "privacy", "terms"];
 
 function readHash() {
   const onHome = ["/", "/index.html"].includes(window.location.pathname);
@@ -55,12 +53,10 @@ export default function App() {
   const [route, setRoute] = useState(readHash);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [worksheets, setWorksheets] = useState([]);
   const [addedVideos, setAddedVideos] = useState([]);
   const [channelVideos, setChannelVideos] = useState([]);
   const [videosLoading, setVideosLoading] = useState(true);
   const [playing, setPlaying] = useState(null);
-  const [openWorksheetForm, setOpenWorksheetForm] = useState(false);
   const [search, setSearch] = useState("");
   const [week, setWeek] = useState("All");
   const [selected, setSelected] = useState(null);
@@ -108,11 +104,6 @@ export default function App() {
       getVideos().then(setAddedVideos),
     ]).finally(() => setVideosLoading(false));
   }, []);
-
-  function handleAddWorksheet(data) {
-    setWorksheets((prev) => [...prev, { id: Date.now(), createdAt: new Date().toISOString(), ...data }]);
-    setOpenWorksheetForm(false);
-  }
 
   const openTopic = useCallback(
     (item) => {
@@ -167,8 +158,6 @@ export default function App() {
     );
   }
 
-  const isWorksheets = route.view === "worksheets";
-
   return (
     <div className="min-h-screen flex flex-col">
       <Toaster position="top-right" />
@@ -189,7 +178,6 @@ export default function App() {
             {[
               ["library", "Library"],
               ["lessons", "Lessons"],
-              ["worksheets", "Worksheets"],
             ].map(([key, label]) => {
               const on = route.view === key;
               return (
@@ -221,28 +209,6 @@ export default function App() {
           loading={videosLoading}
           onPlay={setPlaying}
         />
-      ) : isWorksheets ? (
-        <main className="w-full flex-1 max-w-3xl mx-auto px-5 py-8">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <div>
-              <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
-                Worksheets
-              </h1>
-              <p className="mt-1 text-[16px]" style={{ color: "var(--muted)" }}>
-                Quizzes, drills and practice tests you've set aside. They stay on this device until you reload.
-              </p>
-            </div>
-            <button
-              onClick={() => setOpenWorksheetForm(true)}
-              className="shrink-0 h-10 px-4 rounded-full flex items-center gap-1.5 text-[15px] font-bold"
-              style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-            >
-              <IconPlus size={16} /> New worksheet
-            </button>
-          </div>
-          <WorksheetForm open={openWorksheetForm} onClose={() => setOpenWorksheetForm(false)} onAdd={handleAddWorksheet} />
-          <WorksheetList worksheets={worksheets} onDelete={(id) => setWorksheets((p) => p.filter((w) => w.id !== id))} />
-        </main>
       ) : (
         <div className="w-full flex-1 max-w-6xl mx-auto px-5 py-8 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
           <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start space-y-8">

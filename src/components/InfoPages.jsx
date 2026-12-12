@@ -54,7 +54,6 @@ export function PrivacyPage() {
       <List
         items={[
           "The topics you opened recently, so you can find them again. Clear them with the Clear button in the library.",
-          "Worksheets you create. They are kept only until you reload the page and are never sent to us.",
         ]}
       />
       <p>This site sets no cookies of its own and runs no ads or tracking.</p>

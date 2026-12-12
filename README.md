@@ -20,7 +20,6 @@ always know what to study, when, and where to find the material.
   [BrainBox YouTube channel](https://www.youtube.com/@BrainboxYoutubeChannel/streams) appear on their own and play
   inside the app. The newest lessons appear on the main page.
 - **Recently opened.** Topics you open are remembered on your device so you can pick up where you left off.
-- **Worksheets.** Jot down quizzes, drills and practice tests while you study.
 - **Dewey the owl.** A study buddy with tips. Tap him for another one.
 - **No accounts, no cookies, no tracking.** See the in-app [privacy policy](https://brainbox-reviewer.vercel.app/#privacy).
 
@@ -49,7 +48,7 @@ supabase/            SQL to set up and protect the database
 vite.config.js       build config, site address, robots.txt, sitemap.xml and 404.html
 ```
 
-Pages use hash links: `#library`, `#library/<subject>`, `#lessons`, `#worksheets`, `#privacy` and `#terms`. Any
+Pages use hash links: `#library`, `#library/<subject>`, `#lessons`, `#privacy` and `#terms`. Any
 other address shows the 404 page.
 
 ## Adding content
