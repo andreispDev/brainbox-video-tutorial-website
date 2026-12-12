@@ -44,17 +44,16 @@ export function PrivacyPage() {
         ask for your name, email or phone number.
       </p>
 
-      <H>What you add is public</H>
+      <H>View only</H>
       <p>
-        Topics and lesson videos you add are saved in our database (hosted by Supabase) and shown to every visitor.
-        Don't put personal information in them.
+        Visitors can read and watch, but can't post anything. Topics and lessons are added by BrainBox, so we don't
+        collect anything you type.
       </p>
 
       <H>What stays in your browser</H>
       <List
         items={[
           "The topics you opened recently, so you can find them again. Clear them with the Clear button in the library.",
-          "The time you last added something, used to slow down spam.",
           "Worksheets you create. They are kept only until you reload the page and are never sent to us.",
         ]}
       />
@@ -63,17 +62,16 @@ export function PrivacyPage() {
       <H>Services this site loads</H>
       <List
         items={[
-          "Supabase stores the topics and videos and receives your request when you read or add them.",
+          "Supabase stores the topics and videos and receives your request when you read them.",
           "Google Fonts provides the typefaces, so your browser connects to Google to download them.",
-          "YouTube provides video thumbnails and the video player. Videos use YouTube's privacy-enhanced mode, so YouTube sets no cookies until you press play. After that, YouTube's own privacy policy applies.",
+          "YouTube provides the list of BrainBox channel videos, the thumbnails and the video player. Videos use YouTube's privacy-enhanced mode, so YouTube sets no cookies until you press play. After that, YouTube's own privacy policy applies.",
           "Our hosting provider keeps standard server logs, such as IP addresses, for security.",
         ]}
       />
 
-      <H>Removing something</H>
+      <H>Questions or corrections</H>
       <p>
-        To have a topic or video removed, contact BrainBox Tutorial and Review Center and tell us which one. We'll take
-        it down.
+        To report a mistake or ask about a topic or video, contact BrainBox Tutorial and Review Center.
       </p>
     </Page>
   );
@@ -91,15 +89,11 @@ export function TermsPage() {
         with the Civil Service Commission.
       </p>
 
-      <H>Adding topics and videos</H>
-      <List
-        items={[
-          "Only add material that helps people review for the exam.",
-          "Only share videos you made or have permission to share. They stay on YouTube and follow YouTube's terms.",
-          "No spam, ads, offensive content or personal information about anyone.",
-          "We may edit or remove anything that breaks these rules, without notice.",
-        ]}
-      />
+      <H>Topics and videos</H>
+      <p>
+        BrainBox adds and updates the content. Videos stay on YouTube and follow YouTube's terms. Please don't copy the
+        materials to sell or republish them as your own.
+      </p>
 
       <H>No warranty</H>
       <p>
