@@ -16,7 +16,8 @@ always know what to study, when, and where to find the material.
   Ability and General Information. Similar spellings ("Analytical", "General Info") go on the right shelf automatically.
 - **Topic cards.** Each card shows what to review, the week and day it's scheduled, and a link to the study material.
 - **Search and filters.** Search by topic, subject or day, filter by week. Press `/` to jump to search.
-- **Lessons.** Paste a YouTube link to add a lesson. The title and thumbnail fill in on their own, and the video plays
+- **Lessons.** Classes and live streams from the
+  [BrainBox YouTube channel](https://www.youtube.com/@BrainboxYoutubeChannel/streams) appear on their own and play
   inside the app. The newest lessons appear on the main page.
 - **Recently opened.** Topics you open are remembered on your device so you can pick up where you left off.
 - **Worksheets.** Jot down quizzes, drills and practice tests while you study.
@@ -35,10 +36,11 @@ always know what to study, when, and where to find the material.
 ## Project structure
 
 ```text
+api/channel.js       reads the BrainBox YouTube channel feed
 public/              favicon, app icon and share preview image
 src/
-├── components/      pages, cards, forms, popups and the Dewey mascot
-├── lib/             helpers: subjects, YouTube links, form guards, motion presets
+├── components/      pages, cards, popups and the Dewey mascot
+├── lib/             helpers: subjects, YouTube links, link checks, motion presets
 ├── services/        Supabase reads and writes for topics and videos
 ├── App.jsx          routes and page layout
 ├── index.css        colors and global styles
@@ -52,12 +54,14 @@ other address shows the 404 page.
 
 ## Adding content
 
-- **Topic:** open **Library**, select **Add topic**, pick a subject and write one review item per line.
-- **Lesson video:** open **Lessons**, select **Add video** and paste the YouTube link. Set the video to **Public** or
-  **Unlisted** on YouTube. Private videos can't be played on other sites.
+The site is view-only: visitors can read and watch, but can't post. BrainBox adds content in the Supabase dashboard
+(**Table Editor**):
 
-Both forms have spam protection: a hidden field that only bots fill in, a minimum time before sending, and a short
-wait between submissions.
+- **Topic:** add a row to `reviews` with the subject, topic (one review item per line), week, day and study link.
+- **Lesson video:** new streams on the BrainBox channel show up by themselves. To add an older video, add a row to
+  `videos` with its 11-character YouTube ID and title. The video must be **Public** or **Unlisted**.
+
+[`supabase/read-only.sql`](supabase/read-only.sql) makes sure visitors can only read both tables.
 
 ## Contributing
 
