@@ -41,6 +41,11 @@ function readHash() {
 function go(view, shelf = "All") {
   const hash =
     view === "intro" ? "" : view === "library" && shelf !== "All" ? `library/${encodeURIComponent(shelf)}` : view;
+  // On an unknown path (a 404), go back to the site root first.
+  if (!["/", "/index.html"].includes(window.location.pathname)) {
+    window.location.assign(`/${hash ? `#${hash}` : ""}`);
+    return;
+  }
   if (window.location.hash.replace(/^#/, "") !== hash) {
     window.location.hash = hash;
     if (!hash) history.replaceState(null, "", window.location.pathname);
