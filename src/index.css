@@ -73,25 +73,6 @@ textarea::placeholder {
   }
 }
 
-/* Soft background blobs behind the intro. They drift and change shape slowly. */
-.blob {
-  position: absolute;
-  filter: blur(42px);
-  opacity: 0.5;
-  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
-  animation: blob-morph 18s ease-in-out infinite alternate, blob-drift 26s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-@keyframes blob-morph {
-  0% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
-  50% { border-radius: 63% 37% 41% 59% / 58% 62% 38% 42%; }
-  100% { border-radius: 37% 63% 51% 49% / 37% 35% 65% 63%; }
-}
-@keyframes blob-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(24px, -18px) scale(1.08); }
-}
-
 /* Gold marker highlight: a hand-drawn stroke that sweeps in behind a keyword. */
 .mark {
   position: relative;
@@ -107,8 +88,4 @@ textarea::placeholder {
   width: calc(100% + 0.24em);
   height: 0.78em;
   overflow: visible;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blob { animation: none; }
 }

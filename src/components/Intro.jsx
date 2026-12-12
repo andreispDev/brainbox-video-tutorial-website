@@ -37,19 +37,11 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
     <main className="min-h-screen flex flex-col">
       <BookOpening book={opening} onOpened={() => opening && onOpenShelf(opening.name)} />
 
-      <div className="relative overflow-hidden">
-      {/* Background blobs */}
-      <div aria-hidden="true">
-        <span className="blob" style={{ width: 380, height: 380, top: -120, left: -140, backgroundColor: "#e8b4b5" }} />
-        <span className="blob" style={{ width: 320, height: 320, top: 140, right: -110, backgroundColor: "#b9c6ee", animationDelay: "-6s" }} />
-        <span className="blob" style={{ width: 220, height: 220, bottom: -60, left: "38%", backgroundColor: "#f6d58f", opacity: 0.4, animationDelay: "-12s" }} />
-      </div>
-
-      <header className="relative max-w-5xl w-full mx-auto px-5 pt-6">
+      <header className="max-w-5xl w-full mx-auto px-5 pt-6">
         <Brand size={34} />
       </header>
 
-      <section className="relative max-w-5xl w-full mx-auto px-5 pt-14 sm:pt-20 pb-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] items-end">
+      <section className="max-w-5xl w-full mx-auto px-5 pt-14 sm:pt-20 pb-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] items-end">
         <div>
           <h1
             className="font-book text-[2.6rem] sm:text-[3.4rem] leading-[1.05] font-bold"
@@ -144,7 +136,6 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
           </p>
         </div>
       </section>
-      </div>
 
       {videos.length > 0 && (
         <section className="max-w-5xl w-full mx-auto px-5 pb-12" aria-labelledby="recent-videos">
