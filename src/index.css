@@ -1,43 +1,7 @@
 @import "tailwindcss";
 
-/* Theme tokens — every component reads colors from these.
-   Default follows the BrainBox reviewer cover: royal navy, white, sky blue,
-   with a maroon accent. */
+/* Color tokens — BrainBox maroon with a navy accent. Every component reads these. */
 :root {
-  --bg: #eef3fa;
-  --surface: #ffffff;
-  --tint: #e2eaf6;
-  --line: #ccd8ea;
-  --line-strong: #9fb3d4;
-  --ink: #131d3b;
-  --ink-soft: #33446b;
-  --muted: #5a6b8f;
-  --accent: #1f3a8a;
-  --accent-ink: #ffffff;
-  --accent-2: #7b1113;
-  --sky: #cfe0f5;
-  --shade: rgba(12, 20, 48, 0.5);
-  color-scheme: light;
-}
-
-[data-theme="night"] {
-  --bg: #0c1430;
-  --surface: #131e45;
-  --tint: #1b2856;
-  --line: #26356a;
-  --line-strong: #3d4f8a;
-  --ink: #e8eefb;
-  --ink-soft: #c2cdea;
-  --muted: #8d9cc4;
-  --accent: #8fb0ff;
-  --accent-ink: #0c1430;
-  --accent-2: #e0676a;
-  --sky: #1b2856;
-  --shade: rgba(0, 0, 0, 0.6);
-  color-scheme: dark;
-}
-
-[data-theme="maroon"] {
   --bg: #f5f1f1;
   --surface: #ffffff;
   --tint: #efe4e4;

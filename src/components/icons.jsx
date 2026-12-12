@@ -20,14 +20,6 @@ const make = (paths) =>
     );
   };
 
-export const IconBook = make(
-  <>
-    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-    <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
-    <path d="M8 7h8" />
-  </>,
-);
-
 export const IconShelf = make(
   <>
     <path d="M3 21h18" />
@@ -79,7 +71,6 @@ export const IconCalendar = make(
 
 export const IconChevronLeft = make(<path d="m15 6-6 6 6 6" />);
 export const IconChevronRight = make(<path d="m9 6 6 6-6 6" />);
-export const IconArrowLeft = make(<path d="M19 12H5m6-6-6 6 6 6" />);
 
 export const IconSheet = make(
   <>
@@ -88,45 +79,12 @@ export const IconSheet = make(
   </>,
 );
 
-export const IconTrash = make(
-  <>
-    <path d="M4 7h16M10 11v6M14 11v6" />
-    <path d="M6 7l1 13h10l1-13M9 7V4h6v3" />
-  </>,
-);
-
-export const IconLamp = make(
-  <>
-    <path d="M5 10h14l-2.5-5h-9z" />
-    <path d="M12 10v8M8 21h8M12 18v3" />
-  </>,
-);
-
-export const IconMoon = make(
-  <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
-);
-
 export const IconCard = make(
   <>
     <rect x="3" y="5" width="18" height="14" rx="1.5" />
     <path d="M7 9h10M7 13h6" />
   </>,
 );
-
-export const IconFilter = make(<path d="M4 6h16M7 12h10M10 18h4" />);
-
-export const IconGlasses = make(
-  <>
-    <circle cx="6.5" cy="13" r="3.8" />
-    <circle cx="17.5" cy="13" r="3.8" />
-    <path d="M10.3 13c1-.9 2.4-.9 3.4 0M2.7 12 2 9M21.3 12 22 9" />
-  </>,
-);
-
-export const IconBookmark = make(<path d="M7 3h10v18l-5-4-5 4z" />);
-
-
-
 
 export const IconPlay = make(<path d="M8 5.5v13l11-6.5z" fill="currentColor" />);
 

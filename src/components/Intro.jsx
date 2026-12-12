@@ -4,7 +4,6 @@ import { Mascot } from "./Mascot";
 import { Footer } from "./Footer";
 import { VideoCard } from "./VideoCard";
 import { IconShelf, IconVideo } from "./icons";
-import { ThemeSwitcher } from "./ThemeSwitcher";
 
 // Spine heights and tones vary so the shelf reads as real books.
 const HEIGHTS = [92, 80, 100, 86, 96, 78, 90];
@@ -23,9 +22,6 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
         <span className="font-book text-lg font-bold" style={{ color: "var(--ink)" }}>
           BrainBox Reviewer
         </span>
-        <div className="ml-auto">
-          <ThemeSwitcher />
-        </div>
       </header>
 
       <section className="max-w-5xl w-full mx-auto px-5 pt-14 sm:pt-20 pb-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] items-end">

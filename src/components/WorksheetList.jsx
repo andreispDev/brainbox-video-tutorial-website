@@ -28,7 +28,7 @@ export function WorksheetList({ worksheets = [], onDelete }) {
         <p className="text-sm" style={{ color: "var(--muted)" }}>
           No worksheets yet
         </p>
-        <p className="text-xs" style={{ color: "var(--line-strong)" }}>
+        <p className="text-xs" style={{ color: "var(--muted)" }}>
           Click "New worksheet" to get started
         </p>
       </div>

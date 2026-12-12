@@ -13,7 +13,6 @@ import { LessonsPage } from "./components/LessonsPage";
 import { VideoPlayer } from "./components/VideoPlayer";
 import { AddVideoForm } from "./components/AddVideoForm";
 import { getVideos, createVideo } from "./services/videoService";
-import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
 import { IconPlus, IconSearch, IconShelf } from "./components/icons";
@@ -208,9 +207,6 @@ export default function App() {
               );
             })}
           </nav>
-          <div className="ml-auto">
-            <ThemeSwitcher />
-          </div>
         </div>
       </header>
 
