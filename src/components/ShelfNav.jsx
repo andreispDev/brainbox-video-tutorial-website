@@ -12,7 +12,7 @@ export function ShelfNav({ shelves, total, active, onPick }) {
       >
         <IconShelf size={18} /> Shelves
       </h2>
-      <ul className="flex lg:flex-col gap-1.5 overflow-x-auto -mx-5 px-5 lg:mx-0 lg:px-0 pb-1 lg:pb-0">
+      <ul className="flex lg:flex-col gap-1.5 overflow-x-auto [scrollbar-width:none] -mx-5 px-5 lg:mx-0 lg:px-0 pb-1 lg:pb-0">
         {items.map(({ name, count }) => {
           const on = active === name;
           return (
