@@ -4,20 +4,12 @@ import { Mascot } from "./Mascot";
 import { IconShelf } from "./icons";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
-const FALLBACK = [
-  "Verbal Ability",
-  "Analytical Ability",
-  "Clerical Ability",
-  "Numerical Ability",
-  "General Information",
-].map((name) => ({ name, items: [] }));
-
 // Spine heights and tones vary so the shelf reads as real books.
 const HEIGHTS = [92, 80, 100, 86, 96, 78, 90];
 const TONES = [1, 0.82, 0.92, 0.7, 0.86, 0.76, 0.95];
 
 export function Intro({ reviews, loading, onStart, onOpenShelf }) {
-  const shelves = reviews.length ? shelvesFrom(reviews) : FALLBACK;
+  const shelves = shelvesFrom(reviews);
   const weeks = new Set(reviews.map((r) => r.week).filter(Boolean)).size;
 
   return (
@@ -76,7 +68,7 @@ export function Intro({ reviews, loading, onStart, onOpenShelf }) {
         {/* The bookshelf: one spine per subject */}
         <div>
           <div className="flex items-end gap-1.5 sm:gap-2 px-2" role="list" aria-label="Subjects">
-            {shelves.slice(0, 7).map((s, i) => (
+            {shelves.slice(0, 8).map((s, i) => (
               <motion.button
                 role="listitem"
                 key={s.name}
