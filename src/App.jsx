@@ -14,6 +14,7 @@ import { getVideos, getChannelVideos, mergeVideos } from "./services/videoServic
 const LessonsPage = lazy(() => import("./components/LessonsPage").then((m) => ({ default: m.LessonsPage })));
 const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.TermsPage })));
+const AdminPage = lazy(() => import("./components/AdminPage").then((m) => ({ default: m.AdminPage })));
 const NotFoundPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.NotFoundPage })));
 import { RecentShelf } from "./components/RecentShelf";
 import { useRecent } from "./lib/useRecent";
@@ -22,8 +23,8 @@ import { getReviews } from "./services/reviewService";
 import { shelvesFrom, subjectOf } from "./lib/topics";
 
 // Routes: "" = intro, "#library" = all shelves, "#library/<subject>" = one shelf,
-// "#lessons", "#privacy", "#terms". Anything else is a 404.
-const VIEWS = ["library", "lessons", "privacy", "terms"];
+// "#lessons", "#privacy", "#terms", "#admin" (not linked). Anything else is a 404.
+const VIEWS = ["library", "lessons", "privacy", "terms", "admin"];
 
 function readHash() {
   const onHome = ["/", "/index.html"].includes(window.location.pathname);
@@ -104,6 +105,12 @@ export default function App() {
       getVideos().then(setAddedVideos),
     ]).finally(() => setVideosLoading(false));
   }, []);
+
+  // After an admin posts or deletes, reload what visitors see.
+  function refresh() {
+    getReviews().then(setReviews).catch(console.error);
+    getVideos().then(setAddedVideos).catch(console.error);
+  }
 
   const openTopic = useCallback(
     (item) => {
@@ -201,6 +208,8 @@ export default function App() {
         <PrivacyPage />
       ) : route.view === "terms" ? (
         <TermsPage />
+      ) : route.view === "admin" ? (
+        <AdminPage reviews={reviews} videos={addedVideos} onChanged={refresh} />
       ) : route.view === "notfound" ? (
         <NotFoundPage onHome={() => window.location.assign("/#library")} />
       ) : route.view === "lessons" ? (
