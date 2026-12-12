@@ -1,38 +1,46 @@
-import { Logo } from "./Logo";
+import { Brand } from "./Logo";
 
 const LINKS = [
   ["/#lessons", "Classes"],
   ["/#library", "Topics"],
   ["/#about", "About"],
   ["/#faq", "FAQs"],
-  ["/#privacy", "Privacy"],
-  ["/#terms", "Terms"],
 ];
 
 export function Footer() {
   return (
-    <footer style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)", borderTop: "4px solid var(--accent-2)" }}>
-      <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row sm:items-center gap-5 sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="rounded-[11px] p-[2px]" style={{ backgroundColor: "var(--accent-ink)" }}>
-            <Logo size={34} />
-          </span>
-          <div>
-            <p className="font-book text-lg font-bold leading-tight">Boxset</p>
-            <p className="text-[15px] opacity-90">BrainBox's Civil Service Exam classes, all in one place.</p>
-          </div>
+    <footer className="border-t" style={{ borderColor: "var(--line)" }}>
+      <div className="max-w-6xl mx-auto px-5 pt-10 pb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:justify-between">
+          <a href="/#" aria-label="Boxset home">
+            <Brand height={30} />
+          </a>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]" style={{ color: "var(--ink-soft)" }}>
+              {LINKS.map(([href, label]) => (
+                <li key={href}>
+                  <a href={href} className="underline-offset-4 hover:underline">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
-            {LINKS.map(([href, label]) => (
-              <li key={href}>
-                <a href={href} className="underline-offset-4 hover:underline">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div
+          className="mt-8 pt-6 border-t flex flex-col sm:flex-row gap-3 sm:justify-between text-[14px]"
+          style={{ borderColor: "var(--line)", color: "var(--muted)" }}
+        >
+          <p>Classes by BrainBox Tutorial and Review Center, from the BrainBox YouTube channel.</p>
+          <p className="flex gap-5">
+            <a href="/#privacy" className="underline-offset-4 hover:underline">
+              Privacy
+            </a>
+            <a href="/#terms" className="underline-offset-4 hover:underline">
+              Terms
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
