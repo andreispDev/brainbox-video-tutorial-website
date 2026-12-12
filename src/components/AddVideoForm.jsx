@@ -38,6 +38,13 @@ export function AddVideoForm({ open, onClose, onAdd }) {
     };
   }, [id]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   function reset() {
     setLink("");
     setTitle("");
