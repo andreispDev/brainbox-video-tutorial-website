@@ -18,7 +18,8 @@ always know what to study, when, and where to find the material.
 - **Search and filters.** Search by topic, subject or day, filter by week. Press `/` to jump to search.
 - **Lessons.** Classes and live streams from the
   [BrainBox YouTube channel](https://www.youtube.com/@BrainboxYoutubeChannel/streams) appear on their own and play
-  inside the app. The newest lessons appear on the main page.
+  inside the app. Lessons are grouped by exam season (for example, the March 14, 2027 exam), each in its own grid.
+  The newest lessons appear on the main page.
 - **Recently opened.** Topics you open are remembered on your device so you can pick up where you left off.
 - **Dewey the owl.** A study buddy with tips. Tap him for another one.
 - **No accounts, no cookies, no tracking.** See the in-app [privacy policy](https://brainbox-reviewer.vercel.app/#privacy).
@@ -59,6 +60,12 @@ Visitors can only read and watch. Posting is for the admin account:
 - **Everything else** (review topics, older or outside videos) is posted by hand at
   [`/#admin`](https://brainbox-reviewer.vercel.app/#admin). The page isn't linked anywhere on the site. The admin signs
   in, posts a topic or a YouTube link, and can delete posts. Videos must be **Public** or **Unlisted** on YouTube.
+
+### Exam seasons
+
+A lesson belongs to the first exam on or after the day it was streamed. Exam dates live in
+[`src/lib/seasons.js`](src/lib/seasons.js): add the next one when the CSC announces it. Videos posted after the last
+date are grouped as "Next exam" until then. The admin can also pick the exam for a hand-posted video.
 
 ### Setting up the admin account
 
