@@ -104,3 +104,12 @@ export const IconList = make(
     <path d="M12 7h8M12 17h8" />
   </>,
 );
+
+export const IconBookOpen = make(
+  <>
+    <path d="M12 7c-2-1.4-4.8-2-8-1.6v12c3.2-.4 6 .2 8 1.6 2-1.4 4.8-2 8-1.6v-12C16.8 5 14 5.6 12 7z" />
+    <path d="M12 7v12" />
+  </>,
+);
+
+export const IconArrowRight = make(<path d="M5 12h14M13 6l6 6-6 6" />);
