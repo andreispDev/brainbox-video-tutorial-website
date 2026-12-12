@@ -31,17 +31,3 @@ export const watchUrlOf = (id) => `https://www.youtube.com/watch?v=${id}`;
 // Privacy-enhanced embed: YouTube sets no cookies until the viewer presses play.
 export const embedUrlOf = (id, start = 0) =>
   `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1${start ? `&start=${start}` : ""}`;
-
-/** Title and channel for a public or unlisted video. Returns null for private or deleted videos. */
-export async function lookupVideo(id) {
-  try {
-    const res = await fetch(
-      `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrlOf(id))}&format=json`,
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    return { title: data.title, channel: data.author_name };
-  } catch {
-    return null;
-  }
-}

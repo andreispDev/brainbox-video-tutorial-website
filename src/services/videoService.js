@@ -1,5 +1,6 @@
 import { supabase } from "../supabase";
 
+/** Videos the admin added in Supabase. Read-only: visitors can't write. */
 export async function getVideos() {
   const { data, error } = await supabase
     .from("videos")
@@ -7,12 +8,6 @@ export async function getVideos() {
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
-}
-
-export async function createVideo(video) {
-  const { data, error } = await supabase.from("videos").insert([video]).select();
-  if (error) throw error;
-  return data[0];
 }
 
 /** Newest public videos and finished lives from the BrainBox YouTube channel (via /api/channel). */
