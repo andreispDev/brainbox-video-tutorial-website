@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // Set this to the live address (no trailing slash). It fills in the share tags,
 // robots.txt and sitemap.xml at build time.
-const SITE_URL = "https://YOUR-DOMAIN.example";
+const SITE_URL = "https://brainbox-reviewer.vercel.app";
 
 /** Adds SITE_URL to index.html, writes robots.txt + sitemap.xml, and a noindex 404.html. */
 function siteFiles() {
