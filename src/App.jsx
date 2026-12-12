@@ -201,7 +201,7 @@ export default function App() {
           onPlay={setPlaying}
           onSeeLessons={() => go("lessons")}
         />
-        <VideoPlayer video={playing} onClose={closeVideo} />
+        <VideoPlayer video={playing} onClose={closeVideo} list={videos} onChange={setPlaying} />
       </>
     );
   }
@@ -382,8 +382,8 @@ export default function App() {
       )}
       </Suspense>
 
-      <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} />
-      <VideoPlayer video={playing} onClose={closeVideo} />
+      <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} list={filtered} onChange={openTopic} />
+      <VideoPlayer video={playing} onClose={closeVideo} list={videos} onChange={setPlaying} />
       <Footer />
     </div>
   );
