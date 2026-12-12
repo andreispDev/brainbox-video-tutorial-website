@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ReviewForm } from "./components/ReviewForm";
 import { ReviewList } from "./components/ReviewList";
+import { WorksheetForm } from "./components/WorksheetForm";
+import { WorksheetList } from "./components/WorksheetList";
 import { Toaster } from "react-hot-toast";
 import { getReviews, createReview } from "./services/reviewService";
 
@@ -13,9 +15,18 @@ const SUBJECTS = [
   "Numerical",
 ];
 
+const selectClass = `
+  h-[38px] border-[1.5px] border-[#EDE4D8] rounded-xl px-3 text-sm
+  bg-[#FBF8F3] outline-none appearance-none cursor-pointer transition-colors
+  focus:border-[#C9B39E] focus:bg-white
+`;
+
 export default function App() {
+  const [tab, setTab] = useState("reviews");
   const [reviews, setReviews] = useState([]);
-  const [openForm, setOpenForm] = useState(false);
+  const [worksheets, setWorksheets] = useState([]);
+  const [openReviewForm, setOpenReviewForm] = useState(false);
+  const [openWorksheetForm, setOpenWorksheetForm] = useState(false);
   const [search, setSearch] = useState("");
   const [subject, setSubject] = useState("All");
   const [week, setWeek] = useState("All");
@@ -33,22 +44,34 @@ export default function App() {
     }
   }
 
-  async function handleAdd(data) {
+  async function handleAddReview(data) {
     try {
       await createReview(data);
       await loadReviews();
-      setOpenForm(false);
+      setOpenReviewForm(false);
     } catch (e) {
       console.error(e);
     }
   }
 
+  function handleAddWorksheet(data) {
+    setWorksheets((prev) => [
+      ...prev,
+      { id: Date.now(), createdAt: new Date().toISOString(), ...data },
+    ]);
+    setOpenWorksheetForm(false);
+  }
+
+  function handleDeleteWorksheet(id) {
+    setWorksheets((prev) => prev.filter((w) => w.id !== id));
+  }
+
   const filteredReviews = reviews.filter((review) => {
-    const searchTerm = search.toLowerCase();
+    const s = search.toLowerCase();
     const matchesSearch =
-      review.category?.toLowerCase().includes(searchTerm) ||
-      review.description?.toLowerCase().includes(searchTerm) ||
-      review.day_name?.toLowerCase().includes(searchTerm);
+      review.category?.toLowerCase().includes(s) ||
+      review.description?.toLowerCase().includes(s) ||
+      review.day_name?.toLowerCase().includes(s);
     const matchesSubject = subject === "All" || review.category === subject;
     const matchesWeek = week === "All" || String(review.week) === week;
     return matchesSearch && matchesSubject && matchesWeek;
@@ -58,11 +81,7 @@ export default function App() {
     ...new Set(reviews.map((r) => r.week).filter(Boolean)),
   ].sort((a, b) => Number(a) - Number(b));
 
-  const selectClass = `
-    h-[38px] border-[1.5px] border-[#EDE4D8] rounded-xl px-3 text-sm
-    bg-[#FBF8F3] outline-none appearance-none cursor-pointer transition-colors
-    focus:border-[#C9B39E] focus:bg-white
-  `;
+  const isReviews = tab === "reviews";
 
   return (
     <div
@@ -104,100 +123,157 @@ export default function App() {
               color: "#7A5C44",
             }}
           >
-            {filteredReviews.length} topic
-            {filteredReviews.length !== 1 ? "s" : ""}
+            {isReviews ? filteredReviews.length : worksheets.length}{" "}
+            {isReviews
+              ? `topic${filteredReviews.length !== 1 ? "s" : ""}`
+              : `sheet${worksheets.length !== 1 ? "s" : ""}`}
           </span>
         </div>
 
-        {/* Filter bar */}
+        {/* Tabs */}
         <div
-          className="flex items-center gap-2 p-2.5 rounded-2xl mb-5"
-          style={{ backgroundColor: "#fff", border: "1.5px solid #DDD0C4" }}
+          className="flex gap-1 p-1 rounded-2xl mb-4"
+          style={{ backgroundColor: "#EDE4D8" }}
         >
-          {/* Search */}
-          <div className="relative flex-1 min-w-0">
-            <span
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"
-              style={{ color: "#B09880" }}
+          {[
+            { key: "reviews", label: "📚 Reviews" },
+            { key: "worksheets", label: "📝 Worksheets" },
+          ].map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className="flex-1 h-9 rounded-xl text-sm font-medium transition-all"
+              style={
+                tab === key
+                  ? {
+                      backgroundColor: "#fff",
+                      color: "#2C1E14",
+                      boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+                    }
+                  : { backgroundColor: "transparent", color: "#9C8270" }
+              }
             >
-              🔍
-            </span>
-            <input
-              type="text"
-              placeholder="Search topics…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-[38px] pl-8 pr-3 text-sm rounded-xl border-[1.5px] outline-none transition-colors"
-              style={{
-                backgroundColor: "#FBF8F3",
-                borderColor: "#EDE4D8",
-                color: "#2C1E14",
-              }}
-            />
-          </div>
-
-          <div
-            className="w-px h-6 flex-shrink-0"
-            style={{ backgroundColor: "#EDE4D8" }}
-          />
-
-          {/* Week */}
-          <select
-            value={week}
-            onChange={(e) => setWeek(e.target.value)}
-            className={selectClass}
-            style={{ color: week === "All" ? "#B09880" : "#2C1E14" }}
-          >
-            <option value="All">All weeks</option>
-            {weekOptions.map((w) => (
-              <option key={w} value={String(w)}>
-                Week {w}
-              </option>
-            ))}
-          </select>
-
-          {/* Subject */}
-          <select
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            className={selectClass}
-            style={{ color: subject === "All" ? "#B09880" : "#2C1E14" }}
-          >
-            {SUBJECTS.map((s) => (
-              <option key={s} value={s}>
-                {s === "All" ? "All subjects" : s}
-              </option>
-            ))}
-          </select>
-
-          <div
-            className="w-px h-6 flex-shrink-0"
-            style={{ backgroundColor: "#EDE4D8" }}
-          />
-
-          {/* Add */}
-          <button
-            onClick={() => setOpenForm(true)}
-            className="flex-shrink-0 h-[38px] flex items-center gap-1.5 text-sm font-medium px-4 rounded-xl transition-opacity active:opacity-80"
-            style={{ backgroundColor: "#4A3728", color: "#F5EDE4" }}
-          >
-            ＋ Add
-          </button>
+              {label}
+            </button>
+          ))}
         </div>
+
+        {/* Filter bar — reviews only */}
+        {isReviews && (
+          <div
+            className="flex items-center gap-2 p-2.5 rounded-2xl mb-5 flex-wrap sm:flex-nowrap"
+            style={{ backgroundColor: "#fff", border: "1.5px solid #DDD0C4" }}
+          >
+            <div className="relative flex-1 min-w-0" style={{ minWidth: 120 }}>
+              <span
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none"
+                style={{ color: "#B09880" }}
+              >
+                🔍
+              </span>
+              <input
+                type="text"
+                placeholder="Search topics…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full h-[38px] pl-8 pr-3 text-sm rounded-xl border-[1.5px] outline-none transition-colors"
+                style={{
+                  backgroundColor: "#FBF8F3",
+                  borderColor: "#EDE4D8",
+                  color: "#2C1E14",
+                }}
+              />
+            </div>
+
+            <div
+              className="w-px h-6 flex-shrink-0 hidden sm:block"
+              style={{ backgroundColor: "#EDE4D8" }}
+            />
+
+            <select
+              value={week}
+              onChange={(e) => setWeek(e.target.value)}
+              className={selectClass}
+              style={{ color: week === "All" ? "#B09880" : "#2C1E14" }}
+            >
+              <option value="All">All weeks</option>
+              {weekOptions.map((w) => (
+                <option key={w} value={String(w)}>
+                  Week {w}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              className={selectClass}
+              style={{ color: subject === "All" ? "#B09880" : "#2C1E14" }}
+            >
+              {SUBJECTS.map((s) => (
+                <option key={s} value={s}>
+                  {s === "All" ? "All subjects" : s}
+                </option>
+              ))}
+            </select>
+
+            <div
+              className="w-px h-6 flex-shrink-0 hidden sm:block"
+              style={{ backgroundColor: "#EDE4D8" }}
+            />
+
+            <button
+              onClick={() => setOpenReviewForm(true)}
+              className="flex-shrink-0 h-[38px] flex items-center gap-1.5 text-sm font-medium px-4 rounded-xl transition-opacity active:opacity-80"
+              style={{ backgroundColor: "#4A3728", color: "#F5EDE4" }}
+            >
+              ＋ Add
+            </button>
+          </div>
+        )}
+
+        {/* Worksheet toolbar */}
+        {!isReviews && (
+          <div className="flex justify-end mb-5">
+            <button
+              onClick={() => setOpenWorksheetForm(true)}
+              className="h-[38px] flex items-center gap-1.5 text-sm font-medium px-4 rounded-xl transition-opacity active:opacity-80"
+              style={{ backgroundColor: "#4A3728", color: "#F5EDE4" }}
+            >
+              ＋ New worksheet
+            </button>
+          </div>
+        )}
 
         <p
           className="text-[10px] font-semibold uppercase tracking-widest mb-3"
           style={{ color: "#B09880", letterSpacing: "0.07em" }}
         >
-          Review items
+          {isReviews ? "Review items" : "Worksheet items"}
         </p>
 
-        <ReviewForm
-          open={openForm}
-          onClose={() => setOpenForm(false)}
-          onAdd={handleAdd}
-        />
-        <ReviewList reviews={filteredReviews} />
+        {isReviews ? (
+          <>
+            <ReviewForm
+              open={openReviewForm}
+              onClose={() => setOpenReviewForm(false)}
+              onAdd={handleAddReview}
+            />
+            <ReviewList reviews={filteredReviews} />
+          </>
+        ) : (
+          <>
+            <WorksheetForm
+              open={openWorksheetForm}
+              onClose={() => setOpenWorksheetForm(false)}
+              onAdd={handleAddWorksheet}
+            />
+            <WorksheetList
+              worksheets={worksheets}
+              onDelete={handleDeleteWorksheet}
+            />
+          </>
+        )}
       </div>
     </div>
   );
