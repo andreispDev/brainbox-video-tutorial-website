@@ -13,6 +13,8 @@ const C = {
   glasses: "#1f3a8a",
   book: "#7b1113",
   pages: "#fbf7ef",
+  cap: "#1b2238",
+  tassel: "#f2b233",
 };
 
 /** Dewey — the owl librarian. */
@@ -21,7 +23,7 @@ export function Owl({ size = 72, blink = false, className = "" }) {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="-3 -8 72 72"
       stroke={C.line}
       strokeWidth="1.5"
       strokeLinecap="round"
@@ -69,6 +71,19 @@ export function Owl({ size = 72, blink = false, className = "" }) {
       {/* maroon book */}
       <rect x="10" y="58.5" width="44" height="5" rx="1" fill={C.book} />
       <path d="M13 60.3h38" fill="none" stroke={C.pages} strokeWidth="1.1" />
+      {/* rolled diploma with a maroon ribbon, held by the right wing */}
+      <g transform="rotate(-28 55 42)">
+        <rect x="46" y="39" width="18" height="6.5" rx="3.2" fill={C.pages} />
+        <ellipse cx="62.6" cy="42.25" rx="1.6" ry="3.2" fill={C.belly} />
+        <rect x="53" y="38.6" width="2.6" height="7.3" fill={C.book} stroke="none" />
+        <path d="M54.3 45.9l-1.6 4M54.3 45.9l1.6 4" fill="none" stroke={C.book} strokeWidth="1.3" />
+      </g>
+      {/* graduation cap */}
+      <path d="M21.5 5v5.5c0 2 4.7 3.5 10.5 3.5s10.5-1.5 10.5-3.5V5" fill={C.cap} />
+      <path d="M32 -5 53 2 32 9 11 2z" fill={C.cap} />
+      <circle cx="32" cy="2" r="1.1" fill={C.tassel} stroke="none" />
+      <path d="M32 2 48 4.5v7" fill="none" stroke={C.tassel} strokeWidth="1.2" />
+      <path d="M46.6 11.5h2.8l.6 4h-4z" fill={C.tassel} strokeWidth="0.8" />
     </svg>
   );
 }
