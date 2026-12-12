@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Toaster } from "react-hot-toast";
 import { ReviewForm } from "./components/ReviewForm";
 import { ReviewList } from "./components/ReviewList";
@@ -66,7 +67,13 @@ export default function App() {
   const { recent, remember, clear: clearRecent } = useRecent();
 
   useEffect(() => {
-    const onHash = () => setRoute(readHash());
+    // Cross-fade between pages where the browser supports view transitions.
+    const onHash = () => {
+      const update = () => flushSync(() => setRoute(readHash()));
+      if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.startViewTransition(update);
+      } else update();
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
