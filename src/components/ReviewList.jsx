@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { scheduleOf, subjectOf, topicHeadline, topicLines } from "../lib/topics";
+import { motion } from "framer-motion";
 import { safeUrl } from "../lib/guard";
+import { fadeUp, listStagger } from "../lib/motion";
 import { IconCard, IconChevronLeft, IconChevronRight, IconLink } from "./icons";
 
 const PAGE_SIZE = 6;
@@ -12,7 +14,7 @@ function CatalogCard({ item, onOpen, showSubject }) {
   return (
     <button
       onClick={() => onOpen(item)}
-      className="group w-full text-left rounded-xl p-4 sm:p-5 grid grid-cols-[64px_1fr] gap-4 transition-colors"
+      className="group w-full text-left rounded-xl p-4 sm:p-5 grid grid-cols-[64px_1fr] gap-4 motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_rgba(42,18,20,0.35)]"
       style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
       onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--line-strong)")}
       onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--line)")}
@@ -94,11 +96,13 @@ export function ReviewList({ reviews = [], onOpen, onAdd, showSubject = true, em
 
   return (
     <>
-      <div className="grid gap-3">
+      <motion.div key={current} className="grid gap-3" variants={listStagger} initial="hidden" animate="show">
         {paginated.map((item) => (
-          <CatalogCard key={item.id} item={item} onOpen={onOpen} showSubject={showSubject} />
+          <motion.div key={item.id} variants={fadeUp}>
+            <CatalogCard item={item} onOpen={onOpen} showSubject={showSubject} />
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {totalPages > 1 && (
         <nav className="flex items-center justify-between mt-5" aria-label="Pages">

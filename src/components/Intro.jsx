@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { fadeUp, listStagger } from "../lib/motion";
 import { shelvesFrom } from "../lib/topics";
 import { Mascot } from "./Mascot";
 import { Footer } from "./Footer";
@@ -132,11 +133,19 @@ export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onP
               See all {videos.length} {videos.length === 1 ? "lesson" : "lessons"}
             </button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <motion.div
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            variants={listStagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.3 }}
+          >
             {videos.slice(0, 3).map((v) => (
-              <VideoCard key={v.id} video={v} onPlay={onPlay} />
+              <motion.div key={v.id} variants={fadeUp}>
+                <VideoCard video={v} onPlay={onPlay} />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </section>
       )}
 

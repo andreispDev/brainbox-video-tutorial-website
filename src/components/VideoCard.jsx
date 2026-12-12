@@ -14,7 +14,7 @@ export function VideoCard({ video, onPlay }) {
   return (
     <button
       onClick={() => onPlay(video)}
-      className="group w-full text-left rounded-xl overflow-hidden flex flex-col"
+      className="group w-full h-full text-left rounded-xl overflow-hidden flex flex-col motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_rgba(42,18,20,0.35)]"
       style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
       aria-label={`Play ${video.title}`}
     >
