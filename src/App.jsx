@@ -10,7 +10,7 @@ import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
 import { VideoPlayer } from "./components/VideoPlayer";
 import { AddVideoForm } from "./components/AddVideoForm";
-import { getVideos, createVideo } from "./services/videoService";
+import { getVideos, createVideo, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
 const WorksheetForm = lazy(() => import("./components/WorksheetForm").then((m) => ({ default: m.WorksheetForm })));
@@ -58,7 +58,8 @@ export default function App() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [worksheets, setWorksheets] = useState([]);
-  const [videos, setVideos] = useState([]);
+  const [addedVideos, setAddedVideos] = useState([]);
+  const [channelVideos, setChannelVideos] = useState([]);
   const [videosLoading, setVideosLoading] = useState(true);
   const [videosMissing, setVideosMissing] = useState(false);
   const [playing, setPlaying] = useState(null);
@@ -115,15 +116,18 @@ export default function App() {
       .then(setReviews)
       .catch(console.error)
       .finally(() => setLoading(false));
-    getVideos()
-      .then(setVideos)
-      .catch((e) => setVideosMissing(/schema cache|does not exist/i.test(e?.message || "")))
-      .finally(() => setVideosLoading(false));
+    // Lessons come from two places: the BrainBox channel feed and videos added by hand.
+    Promise.allSettled([
+      getChannelVideos().then(setChannelVideos),
+      getVideos()
+        .then(setAddedVideos)
+        .catch((e) => setVideosMissing(/schema cache|does not exist/i.test(e?.message || ""))),
+    ]).finally(() => setVideosLoading(false));
   }, []);
 
   async function handleAddVideo(video) {
     const saved = await createVideo(video);
-    setVideos((prev) => [saved, ...prev]);
+    setAddedVideos((prev) => [saved, ...prev]);
     setVideosMissing(false);
   }
 
@@ -150,6 +154,7 @@ export default function App() {
   const pickShelf = useCallback((name) => go("library", name), []);
 
   const shelves = useMemo(() => shelvesFrom(reviews), [reviews]);
+  const videos = useMemo(() => mergeVideos(addedVideos, channelVideos), [addedVideos, channelVideos]);
   const shelf = route.shelf;
 
   const weekOptions = useMemo(
