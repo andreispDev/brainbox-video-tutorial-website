@@ -7,6 +7,7 @@ import { TopicDetail } from "./components/TopicDetail";
 import { Footer } from "./components/Footer";
 import { VideoPlayer } from "./components/VideoPlayer";
 import { Container, PageHeader, SiteHeader } from "./components/ui";
+import { SubjectIcon } from "./components/SubjectIcon";
 import { getVideos, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
@@ -75,7 +76,10 @@ export default function App() {
     const onHash = () => {
       const update = () => flushSync(() => setRoute(readHash()));
       if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.startViewTransition(update);
+        const t = document.startViewTransition(update);
+        // A newer navigation can cut this one short; that's expected, not an error.
+        t.ready.catch(() => {});
+        t.finished.catch(() => {});
       } else update();
     };
     window.addEventListener("hashchange", onHash);
@@ -253,6 +257,7 @@ export default function App() {
                         aria-pressed={shelf === s.name}
                         className="chip"
                       >
+                        {s.name !== "All" && <SubjectIcon subject={s.name} size={16} />}
                         {s.name === "All" ? "All subjects" : s.name}
                         <span className="count">{s.items.length}</span>
                       </button>
