@@ -1,34 +1,38 @@
-# Boxset
+# reView
 
-**Boxset puts every BrainBox Civil Service Exam class in one place, sorted by exam season and subject. Free to watch, no account needed.**
+**reView keeps free replays of every BrainBox Civil Service Exam class in one library, sorted by subject and exam. No account needed.**
 
 **Live site:** https://brainbox-reviewer.vercel.app
 
-![Boxset: every BrainBox Civil Service Exam class in one place](public/og-image.png)
+![reView: rewatch every BrainBox Civil Service Exam class](public/og-image.png)
 
 BrainBox Tutorial and Review Center streams free classes for the Civil Service Exam (Professional and
-Sub-Professional) on its [YouTube channel](https://www.youtube.com/@BrainboxYoutubeChannel/streams). Boxset is a box
-set of those classes: they appear here on their own, grouped by the exam they prepare for, and play inside the app.
+Sub-Professional) on its [YouTube channel](https://www.youtube.com/@BrainboxYoutubeChannel/streams). reView is a
+library of those classes: learning material, not a course. Classes appear on their own, filed by subject and by the
+exam they prepare for, and play inside the app.
 
 ## Features
 
-- **Classes.** New BrainBox streams show up by themselves, grouped by exam season (the upcoming exam first), each
-  season in its own grid. Every video plays inside the app, with Previous and Next to watch a whole set in order.
-- **Home page.** The latest class up front, more recent classes, a 3D bookshelf of subjects, About and FAQs.
-- **Topics.** A topic card per class: what was covered, the week and day, and the video. Grouped by exam, month or
-  week, in a grid or list, with filters for exam, week, date posted and sort order.
-- **Subject shelves.** Verbal, Analytical, Clerical and Numerical Ability, and General Information. Similar spellings
-  ("Analytical", "General Info") go on the right shelf automatically.
-- **Logo.** A box set of class volumes with a play button. The same drawing is the favicon (`public/favicon.svg`) and
-  the header logo (`src/components/Logo.jsx`).
-- **Dewey the owl.** A study buddy with tips. Tap him for another one.
+- **Home.** A search-first hero ("Missed a class? Hit replay."), the newest class as a player, subject cards, newest
+  classes, how it works, About and FAQs.
+- **Classes.** Every BrainBox stream, grouped by exam season (upcoming first), with search and subject filters.
+- **Player.** Classes and topics open in a native dialog with the video, Previous and Next, and the rest of the
+  list beside it like a course outline.
+- **Topics.** A note per class: what it covered, the week and day, and the video. Filter by subject, exam, week and
+  date; group by exam, month or week; grid or list.
+- **One component set.** Buttons, fields, selects, chips, cards and badges share one style (`src/index.css`,
+  `src/components/ui.jsx`), following Chrome's modern web guidance: native `<dialog>`, `<details name>` accordions,
+  `<search>` forms, 48px controls, `:user-invalid`, `content-visibility` for long lists.
+- **Logo.** "reView" in Bricolage Grotesque ExtraBold, converted to outlines, with the V drawn as a play button:
+  a maroon V with a play symbol cut out of its base. `public/favicon.svg` is a heavier small-size cut of the V.
+- **Self-hosted fonts.** Bricolage Grotesque (headings) and Instrument Sans (text) via Fontsource. No Google Fonts.
 - **No accounts, no cookies, no tracking.** See the in-app [privacy policy](https://brainbox-reviewer.vercel.app/#privacy).
 
 ## Tech stack
 
 - [React](https://react.dev) 19 + [Vite](https://vite.dev)
 - [Tailwind CSS](https://tailwindcss.com) 4
-- [Framer Motion](https://motion.dev) for animation
+- [Framer Motion](https://motion.dev) for the hero tilt
 - [Supabase](https://supabase.com) for the database
 - YouTube's privacy-enhanced embed player (`youtube-nocookie.com`) and public oEmbed endpoint (no API key)
 - Hosted on [Vercel](https://vercel.com)
@@ -39,8 +43,8 @@ set of those classes: they appear here on their own, grouped by the exam they pr
 api/channel.js       reads the BrainBox YouTube channel feed
 public/              favicon, app icon and share preview image
 src/
-├── components/      pages, cards, popups and the Dewey mascot
-├── lib/             helpers: subjects, YouTube links, link checks, motion presets
+├── components/      pages, cards, the player dialog and shared UI (ui.jsx)
+├── lib/             helpers: subjects, exam seasons, YouTube links, link checks
 ├── services/        Supabase reads, admin sign-in and posting
 ├── App.jsx          routes and page layout
 ├── index.css        colors and global styles
@@ -84,7 +88,7 @@ Issues and pull requests are welcome.
 
 ## Disclaimer
 
-Boxset is a study aid and is not affiliated with the Civil Service Commission. Always check official
+reView is a study aid and is not affiliated with the Civil Service Commission. Always check official
 announcements. Videos and linked materials belong to their creators and stay on their original platforms.
 
 ## License
