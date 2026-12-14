@@ -3,68 +3,64 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import { shelvesFrom } from "../lib/topics";
 import { seasonsFrom } from "../lib/seasons";
 import { thumbnailOf } from "../lib/youtube";
-import { Mascot } from "./Mascot";
-import { Footer } from "./Footer";
 import { VideoCard } from "./VideoCard";
-import { IconArrowRight, IconCard, IconPlay, IconShelf } from "./icons";
-import { Brand, Logo } from "./Logo";
-import { BookOpening } from "./BookOpening";
+import { Container, SectionHeading } from "./ui";
+import { IconArrowRight, IconPlay, IconSearch } from "./icons";
 
-const HEIGHTS = [92, 80, 100, 86, 96, 78, 90];
-const SPINES = ["#7b1113", "#1f3a8a", "#6a0f11", "#8a1c1f", "#1b3279", "#731315"];
+// What each part of the exam covers, for the subject cards.
+const ABOUT_SUBJECT = {
+  "Verbal Ability": "Vocabulary, grammar, analogies and reading comprehension.",
+  "Analytical Ability": "Word and number patterns, logic and data interpretation.",
+  "Clerical Ability": "Filing, alphabetizing, spelling and clerical operations.",
+  "Numerical Ability": "Arithmetic, fractions, percentages and word problems.",
+  "General Information": "The Constitution, RA 6713, peace and human rights, environment.",
+};
 
 const FAQS = [
-  ["Is Boxset free?", "Yes. Every class is free to watch, and you don't need an account or a YouTube login."],
+  ["Is reView free?", "Yes. Every class is free to watch, and you don't need an account or a YouTube login."],
+  [
+    "Are these courses?",
+    "No. There's nothing to enroll in or pay for. reView is a library of BrainBox's free review classes, sorted so you can find the one you need and watch it again.",
+  ],
   [
     "Who teaches the classes?",
-    "All classes are by BrainBox Tutorial and Review Center and are streamed on the BrainBox YouTube channel. Boxset only collects them in one place so they're easy to find and rewatch.",
+    "BrainBox Tutorial and Review Center. The classes are streamed on the BrainBox YouTube channel; reView only collects them in one place.",
   ],
   [
     "How soon do new classes show up?",
-    "Classes from the BrainBox channel appear here on their own, usually within 30 minutes after a stream ends. Older classes and review topics are added by the site admin.",
+    "Usually within 30 minutes after a stream ends. Older classes and topic notes are added by the site admin.",
   ],
-  [
-    "Why are classes grouped by exam?",
-    "Each class belongs to the Civil Service Exam it prepares for. The upcoming exam comes first, so you always see the classes for the date you're taking.",
-  ],
-  [
-    "Can I watch on my phone?",
-    "Yes. Classes play right inside Boxset on any phone or computer. Use Previous and Next to go through a whole set without leaving the page.",
-  ],
+  ["Can I watch on my phone?", "Yes. Classes play right inside reView on any phone or computer."],
   ["Can I download the classes?", "No. Classes stream from YouTube, so you need an internet connection to watch."],
   [
-    "Is Boxset connected to the Civil Service Commission?",
-    "No. Boxset is a study aid and isn't affiliated with the Civil Service Commission. Always check csc.gov.ph for official exam announcements.",
-  ],
-  [
-    "A class won't play. What do I do?",
-    'Under the player there\'s an "Open it on YouTube" link as a backup. Some networks block embedded videos.',
+    "Is reView connected to the Civil Service Commission?",
+    "No. reView is a study aid. Check csc.gov.ph for official exam dates and announcements.",
   ],
 ];
 
-/** A card that tilts in 3D toward the pointer. Still for people who prefer reduced motion. */
+const STEPS = [
+  ["Pick a subject", "Start from the part of the exam you find hardest, or from the newest class."],
+  ["Watch the class", "Every class plays here, with the rest of its list beside it."],
+  ["Rewatch before the exam", "Come back to the hard parts as often as you need. Nothing to sign up for."],
+];
+
+/** Tilts its child toward the pointer in 3D. Still for people who prefer reduced motion. */
 function Tilt({ children }) {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-9, 9]), { stiffness: 200, damping: 18 });
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [7, -7]), { stiffness: 200, damping: 18 });
-
-  function move(e) {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - r.left) / r.width - 0.5);
-    y.set((e.clientY - r.top) / r.height - 0.5);
-  }
-
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-7, 7]), { stiffness: 180, damping: 20 });
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), { stiffness: 180, damping: 20 });
   return (
-    <div style={{ perspective: 1000 }}>
+    <div style={{ perspective: 1200 }}>
       <motion.div
-        onPointerMove={move}
-        onPointerLeave={() => {
-          x.set(0);
-          y.set(0);
+        onPointerMove={(e) => {
+          if (reduce) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          x.set((e.clientX - r.left) / r.width - 0.5);
+          y.set((e.clientY - r.top) / r.height - 0.5);
         }}
+        onPointerLeave={() => (x.set(0), y.set(0))}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
       >
         {children}
@@ -73,487 +69,328 @@ function Tilt({ children }) {
   );
 }
 
-/** The newest class, large, with a 3D tilt. */
-function FeaturedClass({ video, onPlay, season }) {
-  if (!video) return null;
+/** The hero's right side: the newest class as a player, with what comes next under it. */
+function NowPlaying({ videos, onPlay, season }) {
+  const [first, ...rest] = videos;
+  if (!first) return <div className="card aspect-[4/3]" aria-hidden="true" />;
   return (
     <Tilt>
-      <button
-        onClick={() => onPlay(video)}
-        className="group block w-full text-left rounded-2xl overflow-hidden"
-        style={{
-          backgroundColor: "var(--surface)",
-          border: "1px solid var(--line)",
-          boxShadow: "0 30px 60px -30px rgba(42,18,20,0.45)",
-        }}
-        aria-label={`Play the latest class: ${video.title}`}
-      >
-        <div className="relative aspect-video" style={{ backgroundColor: "var(--tint)" }}>
-          <img
-            src={thumbnailOf(video.youtube_id, "hqdefault")}
-            alt={`Thumbnail for ${video.title}`}
-            width="480"
-            height="270"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <span
-            className="absolute inset-0 m-auto w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-110"
-            style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-          >
-            <IconPlay size={26} />
-          </span>
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 rounded-[28px] translate-x-4 translate-y-4 sm:translate-x-6 sm:translate-y-6"
+          style={{ backgroundColor: "var(--accent)" }}
+        />
+        <div className="relative card overflow-hidden" style={{ borderRadius: "var(--radius-panel)", boxShadow: "0 40px 70px -40px rgb(28 19 20 / 0.55)" }}>
+          <button type="button" onClick={() => onPlay(first)} className="group relative block w-full aspect-video" aria-label={`Play ${first.title}`}>
+            <img
+              src={thumbnailOf(first.youtube_id, "hqdefault")}
+              alt=""
+              width="480"
+              height="360"
+              fetchPriority="high"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <span
+              className="absolute inset-0 m-auto w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-110"
+              style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+            >
+              <IconPlay size={26} />
+            </span>
+          </button>
+          <div className="p-5">
+            <p className="text-[13px] font-semibold" style={{ color: "var(--accent)" }}>
+              Newest class{season ? `, for the ${season}` : ""}
+            </p>
+            <p className="mt-1 font-display text-[18px] font-bold leading-snug line-clamp-2">{first.title}</p>
+          </div>
+          {rest.length > 0 && (
+            <ol className="border-t px-3 py-2" style={{ borderColor: "var(--line)" }}>
+              {rest.slice(0, 3).map((v, i) => (
+                <li key={v.id}>
+                  <button
+                    type="button"
+                    onClick={() => onPlay(v)}
+                    className="w-full text-left flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-[var(--tint)]"
+                  >
+                    <span
+                      className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[12px] font-bold tabular-nums"
+                      style={{ backgroundColor: "var(--tint)", color: "var(--ink-soft)" }}
+                    >
+                      {i + 2}
+                    </span>
+                    <span className="min-w-0 flex-1 text-[14px] font-medium truncate">{v.title}</span>
+                    <span style={{ color: "var(--muted)" }}>
+                      <IconPlay size={14} />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
-        <div className="p-5">
-          <p className="text-[14px] font-bold" style={{ color: "var(--accent)" }}>
-            Latest class{season ? `, for the ${season}` : ""}
-          </p>
-          <p className="mt-1 font-book text-xl font-bold leading-snug" style={{ color: "var(--ink)" }}>
-            {video.title}
-          </p>
-        </div>
-      </button>
+      </div>
     </Tilt>
   );
 }
 
-/** A bookshelf drawn in 3D: each subject is a book with a spine, a page edge and a top. */
-function Shelf3D({ shelves, onPull }) {
-  return (
-    <div style={{ perspective: 1100 }}>
-      <div className="relative px-2" style={{ transform: "rotateX(6deg) rotateY(-18deg)", transformStyle: "preserve-3d" }}>
-        <div className="flex items-end gap-3 sm:gap-4" role="list" aria-label="Subjects" style={{ transformStyle: "preserve-3d" }}>
-          {shelves.slice(0, 8).map((s, i) => {
-            const color = SPINES[i % SPINES.length];
-            return (
-              <motion.button
-                role="listitem"
-                key={s.name}
-                onClick={() => onPull(s.name, color)}
-                initial={{ y: 24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.06 * i, type: "spring", stiffness: 260, damping: 22 }}
-                whileHover={{ y: -14 }}
-                className="relative flex-1 min-w-0"
-                style={{ height: HEIGHTS[i % HEIGHTS.length] * 2.3, maxWidth: 78, transformStyle: "preserve-3d" }}
-                aria-label={`Open the ${s.name} shelf`}
-              >
-                {/* Spine (front) */}
-                <span
-                  className="absolute inset-0 rounded-t-[5px] rounded-b-[2px] flex flex-col items-center justify-between py-3"
-                  style={{ backgroundColor: color, color: "#fff" }}
-                >
-                  <span className="w-[70%] h-px opacity-50" style={{ backgroundColor: "#f0dcdc" }} />
-                  <span
-                    className="font-book text-[15px] sm:text-base font-semibold whitespace-nowrap"
-                    style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-                  >
-                    {s.name}
-                  </span>
-                  <span className="text-xs font-bold tabular-nums opacity-80">{s.items.length || "–"}</span>
-                </span>
-                {/* Page edge (right side) */}
-                <span
-                  aria-hidden="true"
-                  className="absolute top-[3px] right-0 bottom-0"
-                  style={{
-                    width: 30,
-                    backgroundColor: "#efe4d6",
-                    borderTop: `3px solid ${color}`,
-                    transformOrigin: "right center",
-                    transform: "rotateY(90deg)",
-                  }}
-                />
-                {/* Top */}
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 left-0 w-full"
-                  style={{
-                    height: 30,
-                    backgroundColor: color,
-                    filter: "brightness(0.78)",
-                    transformOrigin: "top center",
-                    transform: "rotateX(90deg)",
-                  }}
-                />
-              </motion.button>
-            );
-          })}
-        </div>
-        <div className="h-3 rounded-sm" style={{ backgroundColor: "var(--ink-soft)" }} />
-      </div>
-    </div>
-  );
-}
-
-/** A class thumbnail shown at an angle beside the hero or the closing panel. Decorative. */
-function FloatingThumb({ video, side, className = "" }) {
-  if (!video) return null;
-  return (
-    <div aria-hidden="true" className={`absolute hidden xl:block w-[300px] pointer-events-none ${className}`} style={{ perspective: 900 }}>
-      <div
-        className="rounded-2xl overflow-hidden"
-        style={{
-          transform: side === "left" ? "rotateY(24deg) rotateZ(-4deg)" : "rotateY(-24deg) rotateZ(4deg)",
-          border: "1px solid var(--line)",
-          backgroundColor: "var(--surface)",
-          boxShadow: "0 30px 50px -28px rgba(42,18,20,0.5)",
-        }}
-      >
-        <img src={thumbnailOf(video.youtube_id, "mqdefault")} alt="" width="320" height="180" className="w-full aspect-video object-cover" />
-        <p className="px-4 py-3 text-[14px] font-semibold line-clamp-1" style={{ color: "var(--ink)" }}>
-          {video.title}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** A large class card whose thumbnail fills the space it's given. */
-function BigClass({ video, onPlay }) {
-  return (
-    <button
-      onClick={() => onPlay(video)}
-      className="group relative min-h-[280px] rounded-3xl overflow-hidden text-left flex flex-col justify-end"
-      style={{ backgroundColor: "var(--ink)", border: "1px solid var(--line)" }}
-      aria-label={`Play ${video.title}`}
-    >
-      <img
-        src={thumbnailOf(video.youtube_id, "hqdefault")}
-        alt={`Thumbnail for ${video.title}`}
-        width="480"
-        height="360"
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      <span className="relative m-4 sm:m-5 rounded-2xl p-4 sm:p-5 flex items-center gap-4" style={{ backgroundColor: "var(--surface)" }}>
-        <span
-          className="shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-transform group-hover:scale-110"
-          style={{ backgroundColor: "var(--accent)", color: "#fff" }}
-        >
-          <IconPlay size={18} />
-        </span>
-        <span className="font-book text-lg sm:text-xl font-bold leading-snug" style={{ color: "var(--ink)" }}>
-          {video.title}
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function Card({ children, className = "", tone = "surface" }) {
-  return (
-    <div
-      className={`rounded-3xl p-6 sm:p-7 ${className}`}
-      style={{
-        backgroundColor: tone === "tint" ? "var(--tint)" : "var(--surface)",
-        border: "1px solid var(--line)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function CardLink({ onClick, children }) {
-  return (
-    <button onClick={onClick} className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold" style={{ color: "var(--accent)" }}>
-      {children}
-      <IconArrowRight size={16} />
-    </button>
-  );
-}
-
-const FEATURES = [
-  [IconPlay, "Free to watch", "Every class plays right here, on any phone or computer. No YouTube login."],
-  [IconShelf, "Sorted for you", "Classes are grouped by the exam they prepare for, and topics by subject."],
-  [IconCard, "Nothing to sign up for", "No account, no cookies, no tracking. Open the site and start."],
-];
-
-export function Intro({ reviews, loading, onStart, onOpenShelf, videos = [], onPlay, onSeeLessons, focus }) {
+export function Intro({ reviews, onStart, onOpenShelf, videos = [], onPlay, onSeeLessons, onSearch, focus }) {
   const shelves = shelvesFrom(reviews);
   const reduce = useReducedMotion();
-  const [opening, setOpening] = useState(null);
+  const [query, setQuery] = useState("");
   const upcoming = seasonsFrom(videos).find((s) => s.status === "Upcoming");
-  const latest = videos[0];
+  const classCount = (subject) => videos.filter((v) => v.subject === subject).length;
 
-  // "#about" and "#faq" land on their section of this page. Runs again once classes
-  // and topics load, because they push the sections further down.
-  const ready = !loading && videos.length > 0;
+  // "#about" and "#faq" land on their section. Runs again once content loads,
+  // because the sections move down as it arrives.
+  const ready = videos.length > 0 && reviews.length > 0;
   useEffect(() => {
     if (focus) document.getElementById(focus)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   }, [focus, reduce, ready]);
 
-  function pull(name, color) {
-    if (reduce) return onOpenShelf(name);
-    setOpening({ name, color });
-  }
-
-  const navLink = "h-9 px-3.5 rounded-full text-[15px] font-medium flex items-center";
-  const primary = "h-12 px-6 rounded-full text-base font-bold flex items-center gap-2";
-  const secondary = "h-12 px-6 rounded-full text-base font-semibold flex items-center";
-
   return (
-    <main className="min-h-screen flex flex-col overflow-x-clip">
-      <BookOpening book={opening} onOpened={() => opening && onOpenShelf(opening.name)} />
-
-      {/* Top bar: mark left, sections centered, action right */}
-      <header className="sticky top-0 z-30 border-b" style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}>
-        <div className="max-w-6xl mx-auto px-5 h-16 grid grid-cols-[auto_1fr_auto] items-center gap-4">
-          <a href="/#" aria-label="Boxset home">
-            <Logo size={36} />
-          </a>
-          <nav className="flex justify-center items-center gap-0.5" aria-label="Sections">
-            <button onClick={onSeeLessons} className={navLink} style={{ color: "var(--ink-soft)" }}>
-              Classes
-            </button>
-            <button onClick={onStart} className={navLink} style={{ color: "var(--ink-soft)" }}>
-              Topics
-            </button>
-            <a href="#about" className={`${navLink} hidden sm:flex`} style={{ color: "var(--ink-soft)" }}>
-              About
-            </a>
-            <a href="#faq" className={`${navLink} hidden sm:flex`} style={{ color: "var(--ink-soft)" }}>
-              FAQs
-            </a>
-          </nav>
-          <button
-            onClick={onSeeLessons}
-            className="h-9 px-4 rounded-full text-[15px] font-bold hidden sm:flex items-center"
-            style={{ backgroundColor: "var(--ink)", color: "#fff" }}
-          >
-            Start watching
-          </button>
-        </div>
-      </header>
-
-      {/* Hero: the full logo, large and centered */}
-      <section className="relative">
-        <FloatingThumb video={videos[1]} side="left" className="-left-24 top-[300px]" />
-        <FloatingThumb video={videos[2]} side="right" className="-right-24 top-[340px]" />
-        <div className="relative max-w-4xl mx-auto px-5 pt-16 sm:pt-24 pb-20 text-center flex flex-col items-center">
-          <h1 className="sr-only">Boxset</h1>
-          <span className="hidden sm:block">
-            <Brand height={128} />
-          </span>
-          <span className="sm:hidden">
-            <Brand height={76} />
-          </span>
-          <p
-            className="mt-8 text-[1.6rem] sm:text-[2.4rem] leading-[1.15] max-w-[28ch] text-balance"
-            style={{ fontFamily: "Manrope, sans-serif", fontWeight: 500, color: "var(--ink-soft)", letterSpacing: "-0.02em" }}
-          >
-            BrainBox's Civil Service Exam classes,{" "}
-            <span style={{ fontWeight: 800, color: "var(--ink)" }}>all in one place and free to watch</span>
-          </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <button onClick={onSeeLessons} className={primary} style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}>
-              <IconPlay size={16} />
-              Start watching
-            </button>
-            <button onClick={onStart} className={secondary} style={{ backgroundColor: "var(--tint)", color: "var(--ink)" }}>
-              Browse topics
-            </button>
-          </div>
-          <p className="mt-5 text-[15px]" style={{ color: "var(--muted)" }}>
-            {upcoming
-              ? `${upcoming.videos.length} ${upcoming.videos.length === 1 ? "class" : "classes"} so far for the ${upcoming.label}`
-              : "Every class from the BrainBox YouTube channel"}
-          </p>
-        </div>
-      </section>
-
-      {/* Feature grid */}
-      <section className="max-w-6xl w-full mx-auto px-5 pb-20">
-        <div className="grid gap-5 lg:grid-cols-3">
-          <div className="flex flex-col gap-5">
-            <div className="pt-2 pb-4">
-              <h2
-                className="text-[2rem] sm:text-[2.4rem] leading-[1.1]"
-                style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, color: "var(--ink)", letterSpacing: "-0.03em" }}
-              >
-                Watch the class. Rewatch the hard parts. Pass.
-              </h2>
-              <p className="mt-4 text-[17px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
-                New BrainBox streams show up here on their own, sorted by exam and subject, so you never dig through the
-                channel again.
-              </p>
-            </div>
-            <Card tone="tint" className="flex-1">
-              <h3 className="font-book text-xl font-bold" style={{ color: "var(--ink)" }}>
-                Grouped by exam
-              </h3>
-              <p className="mt-2 text-[16px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
-                The upcoming exam comes first, so you see the classes for the date you're taking.
-              </p>
-              {upcoming && (
-                <p className="mt-4 inline-flex rounded-full px-3 py-1.5 text-[14px] font-semibold" style={{ backgroundColor: "var(--surface)", color: "var(--accent)" }}>
-                  Next: {upcoming.label}
-                </p>
-              )}
-              <div>
-                <CardLink onClick={onSeeLessons}>See classes by exam</CardLink>
-              </div>
-            </Card>
-          </div>
-
-          <Card className="flex flex-col">
-            <h3 className="font-book text-xl font-bold" style={{ color: "var(--ink)" }}>
-              Plays right here
-            </h3>
-            <p className="mt-2 mb-6 text-[16px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
-              Watch without leaving the page, then use Previous and Next to go through a whole set.
-            </p>
-            <div className="mt-auto">
-              <FeaturedClass video={latest} onPlay={onPlay} season={upcoming?.label} />
-            </div>
-          </Card>
-
-          <Card className="flex flex-col">
-            <h3 className="font-book text-xl font-bold" style={{ color: "var(--ink)" }}>
-              Topics, shelved by subject
-            </h3>
-            <p className="mt-2 text-[16px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
-              Every class has a topic card. Pull a book to open its subject.
-            </p>
-            <p className="mt-2 text-[14px]" style={{ color: "var(--muted)" }}>
-              {loading ? "Opening the catalog…" : `${reviews.length} topics on ${shelves.length} shelves`}
-            </p>
-            <div className="mt-auto pt-8">
-              <Shelf3D shelves={shelves} onPull={pull} />
-            </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* About */}
-      <section id="about" className="scroll-mt-20 border-t" style={{ borderColor: "var(--line)" }}>
-        <div className="max-w-6xl mx-auto px-5 py-20 grid gap-12 lg:grid-cols-[1.1fr_2fr]">
+    <main id="main" className="flex-1">
+      {/* Hero */}
+      <section className="border-b overflow-clip" style={{ borderColor: "var(--line)" }}>
+        <Container className="pt-12 pb-16 sm:pt-20 sm:pb-24 grid gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center">
           <div>
-            <h2
-              className="text-[2rem] sm:text-[2.6rem] leading-[1.08]"
-              style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, color: "var(--ink)", letterSpacing: "-0.03em" }}
-            >
-              {videos.length ? `${videos.length} BrainBox classes, one shelf` : "BrainBox classes, one shelf"}
-            </h2>
-            <p className="mt-4 text-[17px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
-              BrainBox Tutorial and Review Center streams free classes for the Civil Service Exam, Professional and
-              Sub-Professional, on its YouTube channel. Boxset collects every one of them so they're easy to find and
-              rewatch.
+            <h1 className="font-extrabold leading-[0.95] tracking-[-0.04em] text-[clamp(2.75rem,6.2vw,4.6rem)]" style={{ color: "var(--ink)" }}>
+              Missed a class?
+              <br />
+              Hit replay.
+            </h1>
+            <p className="mt-6 text-[18px] sm:text-[19px] leading-relaxed max-w-[44ch]" style={{ color: "var(--ink-soft)" }}>
+              Every free BrainBox class for the Civil Service Exam, kept in one library and sorted by subject, so you can
+              rewatch the hard parts until they stick.
             </p>
+
+            <search className="mt-8 block max-w-[560px]">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onSearch(query.trim());
+                }}
+                className="flex flex-col sm:flex-row gap-2"
+              >
+                <label htmlFor="hero-search" className="sr-only">
+                  Search topics
+                </label>
+                <div className="relative flex-1">
+                  <span className="absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }}>
+                    <IconSearch size={18} />
+                  </span>
+                  <input
+                    id="hero-search"
+                    name="q"
+                    type="search"
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    placeholder="Try analogy, fractions or RA 6713"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className="input ps-11"
+                  />
+                </div>
+                <button type="submit" className="btn btn-primary">
+                  Search topics
+                </button>
+              </form>
+            </search>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button type="button" onClick={onSeeLessons} className="btn btn-secondary btn-sm">
+                <IconPlay size={14} /> Watch the newest class
+              </button>
+              <span className="text-[14px]" style={{ color: "var(--muted)" }}>
+                {upcoming
+                  ? `${upcoming.videos.length} ${upcoming.videos.length === 1 ? "class" : "classes"} so far for the ${upcoming.label}`
+                  : videos.length
+                    ? `${videos.length} classes and counting`
+                    : ""}
+              </span>
+            </div>
           </div>
-          <ul className="grid gap-8 sm:grid-cols-3">
-            {FEATURES.map(([Icon, t, d]) => (
-              <li key={t}>
-                <span className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ backgroundColor: "var(--tint)", color: "var(--accent)" }}>
-                  <Icon size={20} />
+
+          <NowPlaying videos={videos} onPlay={onPlay} season={upcoming?.label} />
+        </Container>
+      </section>
+
+      {/* Subjects */}
+      <section className="py-16 sm:py-20" aria-labelledby="subjects">
+        <Container>
+          <SectionHeading
+            id="subjects"
+            title="Browse by subject"
+            description="The five parts of the Civil Service Exam, each with its classes and topic notes."
+            action={
+              <button type="button" onClick={onStart} className="btn btn-secondary btn-sm">
+                All topics <IconArrowRight size={16} />
+              </button>
+            }
+          />
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {shelves
+              .filter((s) => ABOUT_SUBJECT[s.name] || s.items.length)
+              .map((s) => (
+                <li key={s.name}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenShelf(s.name)}
+                    className="card card-link lift w-full h-full text-left p-6 flex flex-col gap-4"
+                  >
+                    <span>
+                      <span className="flex items-center justify-between gap-3 font-display text-[20px] font-bold" style={{ color: "var(--ink)" }}>
+                        {s.name}
+                        <span style={{ color: "var(--accent)" }}>
+                          <IconArrowRight size={18} />
+                        </span>
+                      </span>
+                      <span className="block mt-1.5 text-[15px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
+                        {ABOUT_SUBJECT[s.name] || "Extra topics from BrainBox."}
+                      </span>
+                    </span>
+                    <span className="mt-auto flex flex-wrap gap-2">
+                      <span className="badge">
+                        {s.items.length} {s.items.length === 1 ? "topic" : "topics"}
+                      </span>
+                      {classCount(s.name) > 0 && (
+                        <span className="badge">
+                          {classCount(s.name)} {classCount(s.name) === 1 ? "class" : "classes"}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </Container>
+      </section>
+
+      {/* Newest classes */}
+      {videos.length > 1 && (
+        <section className="py-16 sm:py-20 border-y" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }} aria-labelledby="newest">
+          <Container>
+            <SectionHeading
+              id="newest"
+              title="Newest classes"
+              description="Straight from BrainBox's live streams."
+              action={
+                <button type="button" onClick={onSeeLessons} className="btn btn-secondary btn-sm">
+                  All {videos.length} classes <IconArrowRight size={16} />
+                </button>
+              }
+            />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {videos.slice(0, 6).map((v) => (
+                <VideoCard key={v.id} video={v} onPlay={onPlay} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* How it works */}
+      <section className="py-16 sm:py-20" aria-labelledby="how">
+        <Container>
+          <SectionHeading id="how" title="How reView works" />
+          <ol className="grid gap-4 md:grid-cols-3">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} className="card p-6">
+                <span className="font-display text-[2.5rem] font-extrabold leading-none" style={{ color: "var(--accent)" }}>
+                  {i + 1}
                 </span>
-                <h3 className="mt-4 font-book text-xl font-bold" style={{ color: "var(--ink)" }}>
+                <h3 className="mt-4 text-[20px] font-bold" style={{ color: "var(--ink)" }}>
                   {t}
                 </h3>
-                <p className="mt-2 text-[16px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
+                <p className="mt-2 text-[15px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
                   {d}
                 </p>
               </li>
             ))}
-          </ul>
-        </div>
+          </ol>
+        </Container>
       </section>
 
-      {/* Recent classes: one large, two beside it */}
-      {videos.length > 3 && (
-        <section className="max-w-6xl w-full mx-auto px-5 pb-20" aria-labelledby="recent-classes">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <h2
-              id="recent-classes"
-              className="text-[1.8rem] sm:text-[2.2rem]"
-              style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, color: "var(--ink)", letterSpacing: "-0.03em" }}
-            >
-              Recent classes
+      {/* About */}
+      <section id="about" className="scroll-mt-20 py-16 sm:py-20 border-t" style={{ borderColor: "var(--line)" }} aria-labelledby="about-title">
+        <Container className="grid gap-10 grid-cols-[minmax(0,1fr)] lg:grid-cols-2 items-start">
+          <div>
+            <h2 id="about-title" className="text-[1.6rem] sm:text-[2rem] font-extrabold leading-tight">
+              Learning material, not a course
             </h2>
-            <CardLink onClick={onSeeLessons}>See all {videos.length}</CardLink>
-          </div>
-          <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-            <BigClass video={videos[1]} onPlay={onPlay} />
-            <div className="grid gap-5">
-              {videos.slice(2, 4).map((v) => (
-                <VideoCard key={v.id} video={v} onPlay={onPlay} />
-              ))}
+            <div className="mt-4 space-y-4 text-[17px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
+              <p>
+                BrainBox Tutorial and Review Center streams free classes for the Civil Service Exam, Professional and
+                Sub-Professional, on its YouTube channel. reView keeps all of them in one place.
+              </p>
+              <p>
+                There's nothing to enroll in and nothing to pay. Each class is filed under its subject and the exam it
+                prepares for, with topic notes that say what it covered.
+              </p>
             </div>
           </div>
-        </section>
-      )}
+          <dl className="grid grid-cols-2 gap-4">
+            {[
+              ["Price", "Free, always"],
+              ["Account", "None needed"],
+              ["Subjects", "All five CSE parts"],
+              ["New classes", "Added on their own"],
+            ].map(([k, v]) => (
+              <div key={k} className="card p-5">
+                <dt className="text-[13px]" style={{ color: "var(--muted)" }}>
+                  {k}
+                </dt>
+                <dd className="mt-1 font-display text-[18px] font-bold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
 
       {/* FAQs */}
-      <section id="faq" className="scroll-mt-20 border-t" style={{ borderColor: "var(--line)" }}>
-        <div className="max-w-6xl mx-auto px-5 py-20 grid gap-10 lg:grid-cols-[1fr_2fr]">
-          <div>
-            <h2
-              className="text-[2rem] sm:text-[2.4rem] leading-[1.1]"
-              style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, color: "var(--ink)", letterSpacing: "-0.03em" }}
-            >
-              Questions, answered
-            </h2>
-            <div className="mt-6 hidden lg:block">
-              <Mascot
-                compact
-                tips={[
-                  "Hoo! I'm Dewey, Boxset's librarian. Tap me for a study tip.",
-                  "Watch one class a day, then explain it out loud. That's how it sticks.",
-                  "Missed a live class? It's already here. Catch up before the next one.",
-                ]}
-              />
-            </div>
-          </div>
-          <div className="divide-y rounded-3xl overflow-hidden" style={{ border: "1px solid var(--line)", backgroundColor: "var(--surface)" }}>
+      <section id="faq" className="scroll-mt-20 py-16 sm:py-20 border-t" style={{ borderColor: "var(--line)" }} aria-labelledby="faq-title">
+        <Container className="grid gap-10 lg:grid-cols-[1fr_2fr]">
+          <h2 id="faq-title" className="text-[1.6rem] sm:text-[2rem] font-extrabold leading-tight">
+            Questions, answered
+          </h2>
+          <div className="card divide-y" style={{ borderColor: "var(--line)" }}>
             {FAQS.map(([q, a]) => (
-              <details key={q} className="group px-6 py-5" style={{ borderColor: "var(--line)" }}>
-                <summary
-                  className="cursor-pointer list-none flex items-center justify-between gap-4 font-book text-[18px] font-semibold"
-                  style={{ color: "var(--ink)" }}
-                >
-                  {q}
-                  <span className="shrink-0 transition-transform group-open:rotate-90" style={{ color: "var(--accent)" }}>
-                    <IconArrowRight size={18} />
-                  </span>
-                </summary>
+              <details key={q} name="faq" className="faq px-5 sm:px-6 py-4" style={{ borderColor: "var(--line)" }}>
+                <summary className="flex items-center gap-4 font-display text-[17px] font-bold">{q}</summary>
                 <p className="mt-2 text-[16px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
                   {a}
                 </p>
               </details>
             ))}
           </div>
-        </div>
+        </Container>
       </section>
 
       {/* Closing panel */}
-      <section className="max-w-6xl w-full mx-auto px-5 pb-16">
-        <div className="relative overflow-hidden rounded-[2rem] px-6 py-20 sm:py-24 text-center" style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
-          <FloatingThumb video={videos[3]} side="left" className="-left-20 -top-10" />
-          <FloatingThumb video={videos[4]} side="right" className="-right-20 -bottom-16" />
-          <div className="relative">
-            <h2
-              className="text-[2rem] sm:text-[2.8rem] leading-[1.1] max-w-[20ch] mx-auto"
-              style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, letterSpacing: "-0.03em" }}
-            >
-              The next exam is coming. Start with the latest class.
-            </h2>
-            <p className="mt-4 text-[17px] max-w-[46ch] mx-auto" style={{ color: "#f0dcdc" }}>
-              Free, no account, and every class from the BrainBox YouTube channel in one place.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <button onClick={() => latest && onPlay(latest)} className={primary} style={{ backgroundColor: "#fff", color: "var(--accent)" }}>
-                <IconPlay size={16} />
-                Play the latest class
+      <section className="pb-16 sm:pb-20">
+        <Container>
+          <div
+            className="rounded-[28px] px-6 py-14 sm:p-16 grid gap-8 md:grid-cols-[1fr_auto] items-center"
+            style={{ backgroundColor: "var(--accent)", color: "#fff" }}
+          >
+            <div>
+              <h2 className="text-[2rem] sm:text-[2.75rem] font-extrabold leading-[1.05]">The exam won't wait. Press play.</h2>
+              <p className="mt-3 text-[17px] max-w-[48ch]" style={{ color: "#f4dcdc" }}>
+                Start with the newest class, or pick the subject you're least sure of.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={() => videos[0] && onPlay(videos[0])} className="btn btn-light">
+                <IconPlay size={16} /> Play the newest class
               </button>
-              <button onClick={onSeeLessons} className={secondary} style={{ backgroundColor: "rgba(255,255,255,0.14)", color: "#fff" }}>
-                Browse all classes
+              <button type="button" onClick={onStart} className="btn" style={{ border: "1px solid rgb(255 255 255 / 0.5)", color: "#fff" }}>
+                Browse topics
               </button>
             </div>
           </div>
-        </div>
+        </Container>
       </section>
 
-      <Footer />
     </main>
   );
 }
