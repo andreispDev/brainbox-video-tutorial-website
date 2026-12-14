@@ -113,3 +113,69 @@ export const IconBookOpen = make(
 );
 
 export const IconArrowRight = make(<path d="M5 12h14M13 6l6 6-6 6" />);
+
+export const IconRepeat = make(
+  <>
+    <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7" />
+    <path d="M20 4v4.7h-4.7" />
+    <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3" />
+    <path d="M4 20v-4.7h4.7" />
+  </>,
+);
+
+export const IconTag = make(
+  <>
+    <path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-7.1 7.1a1.4 1.4 0 0 1-2 0z" />
+    <circle cx="8.5" cy="8.5" r="1.4" />
+  </>,
+);
+
+export const IconUser = make(
+  <>
+    <circle cx="12" cy="8" r="3.8" />
+    <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+  </>,
+);
+
+export const IconLayers = make(
+  <>
+    <path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z" />
+    <path d="m3.5 12 8.5 4.5 8.5-4.5" />
+    <path d="m3.5 16 8.5 4.5 8.5-4.5" />
+  </>,
+);
+
+export const IconBolt = make(<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z" />);
+
+// One icon per part of the Civil Service Exam.
+export const IconVerbal = make(
+  <>
+    <path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z" />
+    <path d="M8 9.5h8M8 12.5h5" />
+  </>,
+);
+export const IconAnalytical = make(
+  <>
+    <path d="M4 4h6.5v2.6a1.9 1.9 0 1 0 3 0V4H20v6.5h-2.6a1.9 1.9 0 1 0 0 3H20V20h-6.5v-2.6a1.9 1.9 0 1 0-3 0V20H4v-6.5h2.6a1.9 1.9 0 1 0 0-3H4z" />
+  </>,
+);
+export const IconClerical = make(
+  <>
+    <path d="M3.5 7V18.5a1 1 0 0 0 1 1h15a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H11L9 5.5H4.5a1 1 0 0 0-1 1z" />
+    <path d="M7.5 12.5h9M7.5 15.5h6" />
+  </>,
+);
+export const IconNumerical = make(
+  <>
+    <rect x="5" y="3" width="14" height="18" rx="2" />
+    <path d="M8 7h8" />
+    <path d="M8.5 11.5h1M11.5 11.5h1M14.5 11.5h1M8.5 14.5h1M11.5 14.5h1M14.5 14.5h1M8.5 17.5h1M11.5 17.5h4" />
+  </>,
+);
+export const IconGeneral = make(
+  <>
+    <path d="M3.5 9 12 4l8.5 5z" />
+    <path d="M5.5 9.5v8M9.5 9.5v8M14.5 9.5v8M18.5 9.5v8" />
+    <path d="M3.5 20h17" />
+  </>,
+);
