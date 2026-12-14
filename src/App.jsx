@@ -7,7 +7,7 @@ import { TopicDetail } from "./components/TopicDetail";
 import { Footer } from "./components/Footer";
 import { VideoPlayer } from "./components/VideoPlayer";
 import { Container, PageHeader, SiteHeader } from "./components/ui";
-import { SubjectIcon } from "./components/SubjectIcon";
+import { SubjectChips } from "./components/SubjectChips";
 import { getVideos, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
@@ -248,21 +248,11 @@ export default function App() {
                       Press slash to jump here.
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
-                    {[{ name: "All", items: reviews }, ...shelves].map((s) => (
-                      <button
-                        key={s.name}
-                        type="button"
-                        onClick={() => pickShelf(s.name)}
-                        aria-pressed={shelf === s.name}
-                        className="chip"
-                      >
-                        {s.name !== "All" && <SubjectIcon subject={s.name} size={16} />}
-                        {s.name === "All" ? "All subjects" : s.name}
-                        <span className="count">{s.items.length}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <SubjectChips
+                    options={[{ name: "All", items: reviews }, ...shelves].map((s) => ({ name: s.name, count: s.items.length }))}
+                    value={shelf}
+                    onChange={pickShelf}
+                  />
                 </form>
               </search>
             </PageHeader>

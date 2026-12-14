@@ -4,7 +4,7 @@ import { seasonsFrom } from "../lib/seasons";
 import { VideoCard } from "./VideoCard";
 import { EmptyState, PageHeader, Container } from "./ui";
 import { IconSearch, IconVideo } from "./icons";
-import { SubjectIcon } from "./SubjectIcon";
+import { SubjectChips } from "./SubjectChips";
 import { Stagger, StaggerItem } from "./motion";
 
 export function LessonsPage({ videos, loading, onPlay }) {
@@ -53,15 +53,11 @@ export function LessonsPage({ videos, loading, onPlay }) {
               />
             </div>
             {subjects.length > 2 && (
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
-                {subjects.map((s) => (
-                  <button key={s} type="button" onClick={() => setSubject(s)} aria-pressed={s === subject} className="chip">
-                    {s !== "All" && <SubjectIcon subject={s} size={16} />}
-                    {s === "All" ? "All subjects" : s}
-                    <span className="count">{count(s)}</span>
-                  </button>
-                ))}
-              </div>
+              <SubjectChips
+                options={subjects.map((s) => ({ name: s, count: count(s) }))}
+                value={subject}
+                onChange={setSubject}
+              />
             )}
           </form>
         </search>
