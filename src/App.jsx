@@ -3,12 +3,10 @@ import { flushSync } from "react-dom";
 import { Toaster } from "react-hot-toast";
 import { LatestPosts, ReviewList } from "./components/ReviewList";
 import { Intro } from "./components/Intro";
-import { ShelfNav } from "./components/ShelfNav";
 import { TopicDetail } from "./components/TopicDetail";
-import { Mascot } from "./components/Mascot";
 import { Footer } from "./components/Footer";
 import { VideoPlayer } from "./components/VideoPlayer";
-import { Brand, Logo } from "./components/Logo";
+import { Container, PageHeader, SiteHeader } from "./components/ui";
 import { getVideos, getChannelVideos, mergeVideos } from "./services/videoService";
 
 // Pages people open less often load on demand, so the main page downloads less.
@@ -51,23 +49,6 @@ function go(view, shelf = "All") {
     if (!hash) history.replaceState(null, "", window.location.pathname);
   }
   window.dispatchEvent(new HashChangeEvent("hashchange"));
-}
-
-/** A compact labelled dropdown for the library filters. */
-function Select({ label, value, onChange, children }) {
-  return (
-    <label>
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-10 pl-3.5 pr-8 rounded-full text-[14px] outline-none cursor-pointer"
-        style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)", color: "var(--ink)" }}
-      >
-        {children}
-      </select>
-    </label>
-  );
 }
 
 export default function App() {
@@ -190,184 +171,168 @@ export default function App() {
     setPosted(0);
   }
 
-  if (["intro", "about", "faq"].includes(route.view)) {
-    return (
-      <>
-        <Toaster position="top-right" />
-        <Intro
-          reviews={reviews}
-          loading={loading}
-          onStart={() => go("library")}
-          onOpenShelf={pickShelf}
-          videos={videos}
-          onPlay={setPlaying}
-          onSeeLessons={() => go("lessons")}
-          focus={route.view === "intro" ? null : route.view}
-        />
-        <VideoPlayer video={playing} onClose={closeVideo} list={videos} onChange={setPlaying} />
-      </>
-    );
-  }
+  const onHome = ["intro", "about", "faq"].includes(route.view);
+  const active = onHome ? (route.view === "about" ? "about" : null) : route.view;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-dvh flex flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn btn-primary btn-sm">
+        Skip to content
+      </a>
       <Toaster position="top-right" />
-
-      {/* Top bar */}
-      <header className="border-b" style={{ borderColor: "var(--line)", backgroundColor: "var(--surface)" }}>
-        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center gap-4">
-          <button onClick={() => go("intro")} className="flex items-center gap-2.5 shrink-0" aria-label="Boxset home">
-            <span className="sm:hidden">
-              <Logo size={34} />
-            </span>
-            <span className="hidden sm:inline-flex">
-              <Brand height={32} on="var(--surface)" />
-            </span>
-          </button>
-
-          <nav className="flex items-center gap-1 sm:ml-6" aria-label="Sections">
-            {[
-              ["lessons", "Classes"],
-              ["library", "Topics"],
-              ["about", "About"],
-            ].map(([key, label]) => {
-              const on = route.view === key;
-              return (
-                <button
-                  key={key}
-                  onClick={() => go(key)}
-                  aria-current={on ? "page" : undefined}
-                  className="h-9 px-3.5 rounded-full text-[15px] transition-colors"
-                  style={on ? { backgroundColor: "var(--tint)", color: "var(--ink)", fontWeight: 700 } : { color: "var(--muted)" }}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      </header>
+      <SiteHeader active={active} onNav={(v) => go(v)} />
 
       <Suspense fallback={<main className="flex-1" />}>
-      {route.view === "privacy" ? (
-        <PrivacyPage />
-      ) : route.view === "terms" ? (
-        <TermsPage />
-      ) : route.view === "admin" ? (
-        <AdminPage reviews={reviews} videos={addedVideos} onChanged={refresh} />
-      ) : route.view === "notfound" ? (
-        <NotFoundPage onHome={() => window.location.assign("/#library")} />
-      ) : route.view === "lessons" ? (
-        <LessonsPage
-          videos={videos}
-          loading={videosLoading}
-          onPlay={setPlaying}
-        />
-      ) : (
-        <div className="w-full flex-1 max-w-6xl mx-auto px-5 py-8 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
-          <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start space-y-8">
-            <ShelfNav shelves={shelves} total={reviews.length} active={shelf} onPick={pickShelf} />
-            <div className="hidden lg:block">
-              <Mascot compact />
-            </div>
-          </aside>
+        {onHome ? (
+          <Intro
+            reviews={reviews}
+            onStart={() => go("library")}
+            onOpenShelf={pickShelf}
+            videos={videos}
+            onPlay={setPlaying}
+            onSeeLessons={() => go("lessons")}
+            onSearch={(q) => {
+              clearFilters();
+              setSearch(q);
+              go("library");
+            }}
+            focus={route.view === "intro" ? null : route.view}
+          />
+        ) : route.view === "privacy" ? (
+          <PrivacyPage />
+        ) : route.view === "terms" ? (
+          <TermsPage />
+        ) : route.view === "admin" ? (
+          <AdminPage reviews={reviews} videos={addedVideos} onChanged={refresh} />
+        ) : route.view === "notfound" ? (
+          <NotFoundPage onHome={() => window.location.assign("/")} />
+        ) : route.view === "lessons" ? (
+          <LessonsPage videos={videos} loading={videosLoading} onPlay={setPlaying} />
+        ) : (
+          <main id="main" className="flex-1">
+            <PageHeader
+              title={shelf === "All" ? "Topics" : shelf}
+              description={
+                shelf === "All"
+                  ? "Notes for every class: what it covered, when, and the video. Filter by subject, exam or week."
+                  : `Every ${shelf} topic BrainBox has covered, with its class.`
+              }
+            >
+              <search>
+                <form onSubmit={(e) => e.preventDefault()} className="grid gap-3">
+                  <div className="relative max-w-[640px]">
+                    <label htmlFor="topic-search" className="sr-only">
+                      Search topics
+                    </label>
+                    <span className="absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }}>
+                      <IconSearch size={18} />
+                    </span>
+                    <input
+                      id="topic-search"
+                      ref={searchRef}
+                      name="q"
+                      type="search"
+                      enterKeyHint="search"
+                      autoComplete="off"
+                      placeholder="Search topics, subjects or days"
+                      aria-describedby="search-hint"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="input ps-11"
+                    />
+                    <span id="search-hint" className="sr-only">
+                      Press slash to jump here.
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
+                    {[{ name: "All", items: reviews }, ...shelves].map((s) => (
+                      <button
+                        key={s.name}
+                        type="button"
+                        onClick={() => pickShelf(s.name)}
+                        aria-pressed={shelf === s.name}
+                        className="chip"
+                      >
+                        {s.name === "All" ? "All subjects" : s.name}
+                        <span className="count">{s.items.length}</span>
+                      </button>
+                    ))}
+                  </div>
+                </form>
+              </search>
+            </PageHeader>
 
-          <main className="min-w-0">
-            <RecentShelf recent={recent} reviews={reviews} onOpen={openTopic} onClear={clearRecent} />
+            <Container className="py-8">
+              <RecentShelf recent={recent} reviews={reviews} onOpen={openTopic} onClear={clearRecent} />
 
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
-                  {shelf === "All" ? "All subjects" : shelf}
-                </h1>
-                <p className="mt-1 text-[16px]" style={{ color: "var(--muted)" }}>
+              <div className="flex flex-wrap items-center gap-2 mb-8">
+                <p className="text-[15px] me-auto" style={{ color: "var(--muted)" }} aria-live="polite">
                   {loading
-                    ? "Opening the catalog…"
-                    : `${filtered.length} ${filtered.length === 1 ? "topic" : "topics"}${
-                        filtering ? " match your filters" : " on this shelf"
-                      }`}
+                    ? "Loading topics…"
+                    : `${filtered.length} ${filtered.length === 1 ? "topic" : "topics"}${filtering ? " match" : ""}`}
                 </p>
-              </div>
-            </div>
-
-            {/* Search */}
-            <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
-              <label className="relative flex-1">
-                <span className="sr-only">Search topics</span>
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }}>
-                  <IconSearch size={17} />
-                </span>
-                <input
-                  ref={searchRef}
-                  type="search"
-                  placeholder="Search topics, subjects or days   ( / )"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-11 pl-10 pr-3 rounded-full text-[15px] outline-none"
-                  style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
-                />
-              </label>
-            </div>
-
-            {/* Filters, sort, grouping and view */}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Select label="Exam" value={exam} onChange={setExam}>
-                <option value="All">Every exam</option>
-                {[...EXAM_DATES].reverse().map((d) => (
-                  <option key={d} value={d}>
-                    {examLabel(d)} exam
-                  </option>
-                ))}
-              </Select>
-              <Select label="Week" value={week} onChange={setWeek}>
-                <option value="All">Every week</option>
-                {weekOptions.map((w) => (
-                  <option key={w} value={String(w)}>
-                    Week {w}
-                  </option>
-                ))}
-              </Select>
-              <Select label="Posted" value={String(posted)} onChange={(v) => setPosted(Number(v))}>
-                <option value="0">Posted any time</option>
-                <option value="7">Past 7 days</option>
-                <option value="30">Past 30 days</option>
-                <option value="90">Past 3 months</option>
-              </Select>
-              <Select label="Sort" value={order} onChange={setOrder}>
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="schedule">By week and day</option>
-              </Select>
-              <Select label="Group" value={groupBy} onChange={setGroupBy}>
-                <option value="exam">Group by exam</option>
-                <option value="month">Group by month posted</option>
-                <option value="week">Group by week</option>
-                <option value="none">No groups</option>
-              </Select>
-              {filtering && (
-                <button onClick={clearFilters} className="h-10 px-3 text-[14px] font-bold underline underline-offset-2" style={{ color: "var(--accent)" }}>
-                  Clear filters
-                </button>
-              )}
-              <div className="ml-auto flex rounded-full p-1" style={{ border: "1px solid var(--line)", backgroundColor: "var(--surface)" }} role="group" aria-label="View">
-                {[
-                  ["grid", "Grid", IconGrid],
-                  ["list", "List", IconList],
-                ].map(([key, label, Icon]) => (
-                  <button
-                    key={key}
-                    onClick={() => chooseView(key)}
-                    aria-pressed={view === key}
-                    className="h-8 px-3 rounded-full flex items-center gap-1.5 text-[14px]"
-                    style={view === key ? { backgroundColor: "var(--accent)", color: "var(--accent-ink)", fontWeight: 700 } : { color: "var(--ink-soft)" }}
-                  >
-                    <Icon size={16} /> {label}
+                <label className="sr-only" htmlFor="f-exam">Exam</label>
+                <select id="f-exam" className="select select-sm w-auto" value={exam} onChange={(e) => setExam(e.target.value)}>
+                  <option value="All">Every exam</option>
+                  {[...EXAM_DATES].reverse().map((d) => (
+                    <option key={d} value={d}>
+                      {examLabel(d)} exam
+                    </option>
+                  ))}
+                </select>
+                <label className="sr-only" htmlFor="f-week">Week</label>
+                <select id="f-week" className="select select-sm w-auto" value={week} onChange={(e) => setWeek(e.target.value)}>
+                  <option value="All">Every week</option>
+                  {weekOptions.map((w) => (
+                    <option key={w} value={String(w)}>
+                      Week {w}
+                    </option>
+                  ))}
+                </select>
+                <label className="sr-only" htmlFor="f-posted">Posted</label>
+                <select id="f-posted" className="select select-sm w-auto" value={String(posted)} onChange={(e) => setPosted(Number(e.target.value))}>
+                  <option value="0">Posted any time</option>
+                  <option value="7">Past 7 days</option>
+                  <option value="30">Past 30 days</option>
+                  <option value="90">Past 3 months</option>
+                </select>
+                <label className="sr-only" htmlFor="f-sort">Sort</label>
+                <select id="f-sort" className="select select-sm w-auto" value={order} onChange={(e) => setOrder(e.target.value)}>
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="schedule">By week and day</option>
+                </select>
+                <label className="sr-only" htmlFor="f-group">Group</label>
+                <select id="f-group" className="select select-sm w-auto" value={groupBy} onChange={(e) => setGroupBy(e.target.value)}>
+                  <option value="exam">Group by exam</option>
+                  <option value="month">Group by month</option>
+                  <option value="week">Group by week</option>
+                  <option value="none">No groups</option>
+                </select>
+                {filtering && (
+                  <button type="button" onClick={clearFilters} className="btn btn-ghost btn-sm">
+                    Clear filters
                   </button>
-                ))}
+                )}
+                <div className="flex gap-1 p-1 rounded-xl" style={{ backgroundColor: "var(--tint)" }} role="group" aria-label="View">
+                  {[
+                    ["grid", "Grid", IconGrid],
+                    ["list", "List", IconList],
+                  ].map(([key, label, Icon]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => chooseView(key)}
+                      aria-pressed={view === key}
+                      className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-[14px] font-medium"
+                      style={view === key ? { backgroundColor: "var(--surface)", color: "var(--ink)", boxShadow: "var(--shadow-card)" } : { color: "var(--ink-soft)" }}
+                    >
+                      <Icon size={16} /> {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="mt-8">
               {!loading && shelf === "All" && !filtering && reviews.length > 3 && (
                 <LatestPosts items={latest} view={view} onOpen={openTopic} />
               )}
@@ -380,10 +345,9 @@ export default function App() {
                 view={view}
                 emptyHint={filtering ? "Nothing matches. Try another word or clear the filters." : undefined}
               />
-            </div>
+            </Container>
           </main>
-        </div>
-      )}
+        )}
       </Suspense>
 
       <TopicDetail item={selected} onClose={closeTopic} onOpenShelf={pickShelf} list={filtered} onChange={openTopic} />
