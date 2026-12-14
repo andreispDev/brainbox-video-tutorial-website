@@ -1,70 +1,36 @@
-import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { hostOf, scheduleOf, subjectOf, topicLines } from "../lib/topics";
+import { hostOf, scheduleOf, subjectOf, thumbOf, topicHeadline, topicLines } from "../lib/topics";
 import { safeUrl } from "../lib/guard";
 import { watchUrlOf, youtubeIdFrom } from "../lib/youtube";
-import { StepNav, VideoFrame } from "./Watch";
-import { IconCalendar, IconClose, IconExternal, IconShelf } from "./icons";
-
-function Row({ icon, label, children }) {
-  return (
-    <div className="grid grid-cols-[22px_1fr] gap-x-3 gap-y-1">
-      <span className="pt-0.5" style={{ color: "var(--muted)" }}>
-        {icon}
-      </span>
-      <div>
-        <p className="text-[13px] font-medium" style={{ color: "var(--muted)" }}>
-          {label}
-        </p>
-        <div className="mt-0.5">{children}</div>
-      </div>
-    </div>
-  );
-}
+import { StepNav, UpNext, VideoFrame } from "./Watch";
+import { CloseButton, Dialog } from "./ui";
+import { IconCalendar, IconExternal, IconShelf } from "./icons";
 
 /** A topic with its class video playing inside the app. `list` lets the viewer step through topics. */
 export function TopicDetail({ item, onClose, onOpenShelf, list = [], onChange }) {
-  useEffect(() => {
-    if (!item) return;
-    const onKey = (e) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [item, onClose]);
-
   const lines = item ? topicLines(item.topic) : [];
-  const schedule = item ? scheduleOf(item) : "";
   const link = item ? safeUrl(item.link) : null;
   const videoId = link ? youtubeIdFrom(link) : null;
   const index = item ? list.findIndex((r) => r.id === item.id) : -1;
+  const outline = index >= 0 && onChange && list.length > 1;
 
   return (
-    <AnimatePresence>
+    <Dialog open={!!item} onClose={onClose} labelledBy="topic-title" narrow={!videoId && !outline}>
       {item && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: "var(--shade)" }}
-            onClick={onClose}
-          />
-          <motion.article
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="topic-title"
-            initial={{ y: 28, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 28, opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className={`relative z-10 w-full ${videoId ? "sm:max-w-3xl" : "sm:max-w-lg"} max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl`}
-            style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
-          >
+        <div className={outline ? "grid lg:grid-cols-[minmax(0,1fr)_320px]" : ""}>
+          <div className="min-w-0">
             {videoId && <VideoFrame id={videoId} title={lines[0] || "Class video"} />}
-            {index >= 0 && onChange && (
-              <div className="px-6 pt-4">
+            <div className="p-5 sm:p-6 space-y-6">
+              <div className="flex items-start gap-4">
+                <div className="min-w-0 flex-1">
+                  <span className="badge mb-2">{subjectOf(item)}</span>
+                  <h2 id="topic-title" className="text-[1.5rem] sm:text-[1.75rem] font-extrabold leading-tight" style={{ color: "var(--ink)" }}>
+                    {lines[0] || "Untitled topic"}
+                  </h2>
+                </div>
+                <CloseButton onClick={onClose} />
+              </div>
+
+              {outline && (
                 <StepNav
                   index={index}
                   total={list.length}
@@ -72,60 +38,17 @@ export function TopicDetail({ item, onClose, onOpenShelf, list = [], onChange })
                   onNext={() => onChange(list[index + 1])}
                   noun="topic"
                 />
-              </div>
-            )}
+              )}
 
-            {/* Catalog-card header strip */}
-            <div
-              className="px-6 pt-5 pb-4 flex items-start justify-between gap-4 border-b"
-              style={{ borderColor: "var(--line)" }}
-            >
-              <div className="min-w-0">
-                <button
-                  onClick={() => {
-                    onOpenShelf(subjectOf(item));
-                    onClose();
-                  }}
-                  className="text-[14px] font-medium underline-offset-2 hover:underline"
-                  style={{ color: "var(--accent-2)" }}
-                >
-                  {subjectOf(item)} shelf
-                </button>
-                <h2
-                  id="topic-title"
-                  className="font-book text-2xl font-bold leading-tight mt-1"
-                  style={{ color: "var(--ink)" }}
-                >
-                  {lines[0] || "Untitled topic"}
-                </h2>
-              </div>
-              <button
-                onClick={onClose}
-                aria-label="Close"
-                className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
-                style={{ border: "1px solid var(--line)", color: "var(--muted)" }}
-              >
-                <IconClose size={16} />
-              </button>
-            </div>
-
-            <div className="px-6 py-5 space-y-5">
-              <section>
-                <h3 className="font-book text-lg font-semibold" style={{ color: "var(--ink)" }}>
+              <section className="card p-5" aria-labelledby="review-points">
+                <h3 id="review-points" className="text-[17px] font-bold" style={{ color: "var(--ink)" }}>
                   What to review
                 </h3>
                 {lines.length ? (
-                  <ul className="mt-2 space-y-2">
+                  <ul className="mt-3 space-y-2">
                     {lines.map((l, i) => (
-                      <li
-                        key={i}
-                        className="font-book text-[17px] leading-relaxed flex gap-3"
-                        style={{ color: "var(--ink-soft)" }}
-                      >
-                        <span
-                          className="mt-[0.7em] w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: "var(--accent-2)" }}
-                        />
+                      <li key={i} className="text-[16px] leading-relaxed flex gap-3" style={{ color: "var(--ink-soft)" }}>
+                        <span className="mt-[0.6em] w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: "var(--accent)" }} />
                         {l}
                       </li>
                     ))}
@@ -137,17 +60,42 @@ export function TopicDetail({ item, onClose, onOpenShelf, list = [], onChange })
                 )}
               </section>
 
-              <div className="space-y-4 pt-1">
-                <Row icon={<IconShelf size={18} />} label="Subject">
-                  <p style={{ color: "var(--ink)" }}>{subjectOf(item)}</p>
-                </Row>
-                <Row icon={<IconCalendar size={18} />} label="Scheduled for">
-                  <p style={{ color: "var(--ink)" }}>{schedule || "No date set"}</p>
-                </Row>
-              </div>
-            </div>
+              <dl className="grid sm:grid-cols-2 gap-3">
+                <div className="card p-4 flex gap-3">
+                  <span style={{ color: "var(--accent)" }}>
+                    <IconShelf size={18} />
+                  </span>
+                  <div>
+                    <dt className="text-[13px]" style={{ color: "var(--muted)" }}>
+                      Subject
+                    </dt>
+                    <dd>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onOpenShelf(subjectOf(item));
+                          onClose();
+                        }}
+                        className="font-semibold underline-offset-2 hover:underline"
+                      >
+                        {subjectOf(item)}
+                      </button>
+                    </dd>
+                  </div>
+                </div>
+                <div className="card p-4 flex gap-3">
+                  <span style={{ color: "var(--accent)" }}>
+                    <IconCalendar size={18} />
+                  </span>
+                  <div>
+                    <dt className="text-[13px]" style={{ color: "var(--muted)" }}>
+                      Scheduled for
+                    </dt>
+                    <dd className="font-semibold">{scheduleOf(item) || "No date set"}</dd>
+                  </div>
+                </div>
+              </dl>
 
-            <div className="px-6 pb-6">
               {videoId ? (
                 <p className="text-[13px]" style={{ color: "var(--muted)" }}>
                   Video won't play?{" "}
@@ -156,15 +104,9 @@ export function TopicDetail({ item, onClose, onOpenShelf, list = [], onChange })
                   </a>
                 </p>
               ) : link ? (
-                <a
-                  href={link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 h-12 px-5 rounded-full font-bold"
-                  style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-                >
-                  <span className="truncate">Open study material on {hostOf(link)}</span>
-                  <IconExternal size={17} />
+                <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">
+                  Open study material on {hostOf(link)}
+                  <IconExternal size={16} />
                 </a>
               ) : (
                 <p className="text-[15px]" style={{ color: "var(--muted)" }}>
@@ -172,9 +114,21 @@ export function TopicDetail({ item, onClose, onOpenShelf, list = [], onChange })
                 </p>
               )}
             </div>
-          </motion.article>
-        </motion.div>
+          </div>
+          {outline && (
+            <aside className="p-5 sm:p-6 lg:border-s border-t lg:border-t-0" style={{ borderColor: "var(--line)" }}>
+              <UpNext
+                list={list}
+                index={index}
+                onPick={onChange}
+                titleOf={topicHeadline}
+                thumbOf={(t) => thumbOf(t)}
+                metaOf={(t) => scheduleOf(t) || subjectOf(t)}
+              />
+            </aside>
+          )}
+        </div>
       )}
-    </AnimatePresence>
+    </Dialog>
   );
 }
