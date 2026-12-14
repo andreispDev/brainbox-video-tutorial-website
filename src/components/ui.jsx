@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import { Brand, Logo } from "./Logo";
-import { IconClose } from "./icons";
+import { IconClose, IconPlay } from "./icons";
 
 /** Page container: one width and one side padding everywhere. */
 export function Container({ children, className = "" }) {
@@ -16,7 +17,7 @@ const NAV = [
 /** The top bar on every page. */
 export function SiteHeader({ active, onNav }) {
   return (
-    <header className="sticky top-0 z-30 border-b" style={{ backgroundColor: "rgb(251 249 248 / 0.96)", borderColor: "var(--line)" }}>
+    <header className="site-header sticky top-0 z-30 border-b" style={{ backgroundColor: "rgb(251 249 248 / 0.96)", borderColor: "var(--line)" }}>
       <Container className="h-16 flex items-center gap-3">
         <a href="/#" onClick={(e) => (e.preventDefault(), onNav("intro"))} aria-label="reView home" className="shrink-0 rounded-md">
           <span className="sm:hidden">
@@ -33,9 +34,17 @@ export function SiteHeader({ active, onNav }) {
               href={`/#${key}`}
               onClick={(e) => (e.preventDefault(), onNav(key))}
               aria-current={active === key ? "page" : undefined}
-              className={`btn btn-ghost btn-sm ${key === "about" ? "hidden sm:inline-flex" : ""}`}
+              className={`nav-link btn btn-ghost btn-sm relative ${key === "about" ? "hidden sm:inline-flex" : ""}`}
             >
-              {label}
+              {active === key && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-[10px]"
+                  style={{ backgroundColor: "var(--tint)" }}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <span className="relative">{label}</span>
             </a>
           ))}
         </nav>
@@ -44,7 +53,7 @@ export function SiteHeader({ active, onNav }) {
           onClick={(e) => (e.preventDefault(), onNav("lessons"))}
           className="btn btn-primary btn-sm hidden md:inline-flex ms-auto"
         >
-          Start watching
+          <IconPlay size={14} /> Start watching
         </a>
       </Container>
     </header>
