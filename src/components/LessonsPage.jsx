@@ -4,6 +4,8 @@ import { seasonsFrom } from "../lib/seasons";
 import { VideoCard } from "./VideoCard";
 import { EmptyState, PageHeader, Container } from "./ui";
 import { IconSearch, IconVideo } from "./icons";
+import { SubjectIcon } from "./SubjectIcon";
+import { Stagger, StaggerItem } from "./motion";
 
 export function LessonsPage({ videos, loading, onPlay }) {
   const [subject, setSubject] = useState("All");
@@ -54,6 +56,7 @@ export function LessonsPage({ videos, loading, onPlay }) {
               <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
                 {subjects.map((s) => (
                   <button key={s} type="button" onClick={() => setSubject(s)} aria-pressed={s === subject} className="chip">
+                    {s !== "All" && <SubjectIcon subject={s} size={16} />}
                     {s === "All" ? "All subjects" : s}
                     <span className="count">{count(s)}</span>
                   </button>
@@ -84,11 +87,13 @@ export function LessonsPage({ videos, loading, onPlay }) {
                       {season.videos.length} {season.videos.length === 1 ? "class" : "classes"}
                     </span>
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <Stagger as="div" key={`${subject}|${query}`} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {season.videos.map((v) => (
-                      <VideoCard key={v.id} video={v} onPlay={onPlay} />
+                      <StaggerItem as="div" key={v.id}>
+                        <VideoCard video={v} onPlay={onPlay} />
+                      </StaggerItem>
                     ))}
-                  </div>
+                  </Stagger>
                 </section>
               );
             })}

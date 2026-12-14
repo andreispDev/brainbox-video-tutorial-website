@@ -13,6 +13,8 @@ import { seasonsFrom } from "../lib/seasons";
 import { safeUrl } from "../lib/guard";
 import { IconCard, IconLink } from "./icons";
 import { EmptyState } from "./ui";
+import { SubjectIcon } from "./SubjectIcon";
+import { Stagger, StaggerItem, Tile3D } from "./motion";
 
 const GROUP_LIMIT = 6;
 
@@ -29,13 +31,18 @@ function Thumb({ item, className }) {
         decoding="async"
         width="320"
         height="180"
-        className={`object-cover ${className}`}
+        className={`thumb-zoom object-cover ${className}`}
         style={{ backgroundColor: "var(--tint)" }}
       />
     );
   return (
-    <div className={`flex items-end p-3 ${className}`} style={{ backgroundColor: "var(--ink)", color: "#fff" }} aria-hidden="true">
-      <span className="font-display font-bold leading-tight text-[15px]">{subject}</span>
+    <div className={`flex flex-col justify-between p-3 ${className}`} style={{ backgroundColor: "var(--tint)" }} aria-hidden="true">
+      <Tile3D size={40}>
+        <SubjectIcon subject={subject} size={19} />
+      </Tile3D>
+      <span className="font-display font-bold leading-tight text-[15px]" style={{ color: "var(--ink)" }}>
+        {subject}
+      </span>
     </div>
   );
 }
@@ -63,7 +70,7 @@ function TopicTile({ item, onOpen, showSubject }) {
       type="button"
       className="card card-link lift group w-full h-full text-left overflow-hidden flex flex-col"
     >
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <Thumb item={item} className="w-full aspect-video" />
         <span className="absolute top-2 left-2">
           <NewBadge item={item} />
@@ -116,11 +123,13 @@ function TopicRow({ item, onOpen, showSubject }) {
 function Items({ items, view, onOpen, showSubject }) {
   const Card = view === "grid" ? TopicTile : TopicRow;
   return (
-    <div className={view === "grid" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-3"}>
+    <Stagger as="div" className={view === "grid" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-3"}>
       {items.map((item) => (
-        <Card key={item.id} item={item} onOpen={onOpen} showSubject={showSubject} />
+        <StaggerItem as="div" key={item.id}>
+          <Card item={item} onOpen={onOpen} showSubject={showSubject} />
+        </StaggerItem>
       ))}
-    </div>
+    </Stagger>
   );
 }
 

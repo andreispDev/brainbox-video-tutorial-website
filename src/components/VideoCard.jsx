@@ -28,10 +28,10 @@ export function VideoCard({ video, onPlay, eager = false }) {
           alt=""
           decoding="async"
           loading={eager ? "eager" : "lazy"}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="thumb-zoom absolute inset-0 w-full h-full object-cover"
         />
         <span
-          className="absolute right-3 bottom-3 w-11 h-11 rounded-full flex items-center justify-center shadow-md"
+          className="play-pop absolute right-3 bottom-3 w-11 h-11 rounded-full flex items-center justify-center shadow-md"
           style={{ backgroundColor: "var(--accent)", color: "#fff" }}
         >
           <IconPlay size={18} />
