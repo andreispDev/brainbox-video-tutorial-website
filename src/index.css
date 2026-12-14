@@ -336,6 +336,68 @@ p {
   .lift:hover {
     transform: translateY(-2px);
   }
+  .btn {
+    transition: background-color 150ms, border-color 150ms, color 150ms, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .tile3d {
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 450ms;
+  }
+  .group:hover .tile3d,
+  .group:focus-visible .tile3d {
+    transform: perspective(500px) rotateX(0) rotateY(0) translateY(-3px) scale(1.06);
+  }
+  .thumb-zoom {
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .group:hover .thumb-zoom {
+    transform: scale(1.06);
+  }
+  .play-pop {
+    transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .group:hover .play-pop {
+    transform: scale(1.15);
+  }
+  .arrow-nudge {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .group:hover .arrow-nudge,
+  .btn:hover .arrow-nudge {
+    transform: translateX(4px);
+  }
+  /* The play-V in the wordmark steps forward, like pressing play. */
+  .brand-play {
+    transform-box: fill-box;
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  a:hover .brand-play {
+    transform: translateX(8%) scale(1.04);
+  }
+  /* FAQ answers slide open. */
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 300ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 300ms allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+  .faq summary::after {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .faq[open] summary::after {
+    transform: rotate(180deg);
+  }
+  /* Each page eases in when you open it. */
+  main#main {
+    animation: page-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 180ms;
@@ -348,9 +410,68 @@ p {
     transform: translateY(16px);
   }
 }
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;
+  }
+}
+
+/* 3D icon tiles: a raised maroon block, tipped back in space. */
+.tile3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 14px;
+  transform: perspective(500px) rotateX(18deg) rotateY(-18deg);
+  transform-style: preserve-3d;
+}
+.tile3d-accent {
+  background: var(--accent);
+  color: #fff;
+  box-shadow:
+    1px 1px 0 #5a0a0c,
+    2px 2px 0 #5a0a0c,
+    3px 3px 0 #5a0a0c,
+    4px 4px 0 #4d080a,
+    5px 5px 0 #4d080a,
+    6px 6px 0 #4d080a,
+    12px 16px 22px -6px rgb(28 19 20 / 0.35);
+}
+.tile3d-light {
+  background: #fff;
+  color: var(--accent);
+  box-shadow:
+    1px 1px 0 var(--line-strong),
+    2px 2px 0 var(--line-strong),
+    3px 3px 0 var(--line-strong),
+    4px 4px 0 #c9bcbb,
+    5px 5px 0 #c9bcbb,
+    10px 14px 20px -6px rgb(28 19 20 / 0.25);
+}
+.tile3d-ghost {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.3);
+}
+
+/* Header picks up a shadow once the page scrolls (scroll-driven, no script). */
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 80px;
+  }
+}
+@keyframes header-lift {
+  to {
+    box-shadow: 0 10px 30px -18px rgb(28 19 20 / 0.35);
   }
 }
 
@@ -358,4 +479,9 @@ p {
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 320px;
+}
+
+/* The header's current page uses the sliding pill instead of its own fill. */
+.nav-link[aria-current="page"] {
+  background-color: transparent;
 }
