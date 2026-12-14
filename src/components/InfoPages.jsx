@@ -1,26 +1,24 @@
-import { Owl } from "./Mascot";
+import { Logo } from "./Logo";
+import { Container, PageHeader } from "./ui";
 
-const UPDATED = "December 13, 2026";
+const UPDATED = "December 14, 2026";
 
 function Page({ title, children }) {
   return (
-    <main className="w-full flex-1 max-w-3xl mx-auto px-5 py-10">
-      <h1 className="font-book text-4xl font-bold" style={{ color: "var(--ink)" }}>
-        {title}
-      </h1>
-      <p className="mt-2 text-[14px]" style={{ color: "var(--muted)" }}>
-        Last updated {UPDATED}
-      </p>
-      <div className="legal mt-8 space-y-6 text-[17px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
-        {children}
-      </div>
+    <main id="main" className="flex-1">
+      <PageHeader title={title} description={`Last updated ${UPDATED}`} />
+      <Container className="py-10">
+        <div className="card max-w-3xl p-6 sm:p-10 space-y-6 text-[17px] leading-relaxed" style={{ color: "var(--ink-soft)" }}>
+          {children}
+        </div>
+      </Container>
     </main>
   );
 }
 
 function H({ children }) {
   return (
-    <h2 className="font-book text-2xl font-bold pt-2" style={{ color: "var(--ink)" }}>
+    <h2 className="text-[1.35rem] font-extrabold pt-2" style={{ color: "var(--ink)" }}>
       {children}
     </h2>
   );
@@ -40,7 +38,7 @@ export function PrivacyPage() {
   return (
     <Page title="Privacy policy">
       <p>
-        Boxset collects the free Civil Service Exam classes from the BrainBox YouTube channel in one place. You
+        reView collects the free Civil Service Exam classes from the BrainBox YouTube channel in one place. You
         don't need an account, and we never ask for your name, email or phone number.
       </p>
 
@@ -53,7 +51,7 @@ export function PrivacyPage() {
       <H>What stays in your browser</H>
       <List
         items={[
-          "The topics you opened recently, so you can find them again. Clear them with the Clear button in the library.",
+          "The topics you opened recently, so you can find them again. Clear them with the Clear button on the Topics page.",
         ]}
       />
       <p>This site sets no cookies of its own and runs no ads or tracking.</p>
@@ -62,7 +60,6 @@ export function PrivacyPage() {
       <List
         items={[
           "Supabase stores the topics and videos and receives your request when you read them.",
-          "Google Fonts provides the typefaces, so your browser connects to Google to download them.",
           "YouTube provides the list of BrainBox channel videos, the thumbnails and the video player. Videos use YouTube's privacy-enhanced mode, so YouTube sets no cookies until you press play. After that, YouTube's own privacy policy applies.",
           "Our hosting provider keeps standard server logs, such as IP addresses, for security.",
         ]}
@@ -79,7 +76,7 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <Page title="Terms of use">
-      <p>By using Boxset you agree to these terms. They are short on purpose.</p>
+      <p>By using reView you agree to these terms. They are short on purpose.</p>
 
       <H>For studying</H>
       <p>
@@ -108,23 +105,26 @@ export function TermsPage() {
 
 export function NotFoundPage({ onHome }) {
   return (
-    <main className="w-full flex-1 max-w-xl mx-auto px-5 py-16 text-center">
-      <span className="inline-block">
-        <Owl size={120} />
-      </span>
-      <h1 className="font-book text-4xl font-bold mt-4" style={{ color: "var(--ink)" }}>
-        This page isn't on our shelves
-      </h1>
-      <p className="mt-3 text-[17px]" style={{ color: "var(--muted)" }}>
-        The link may be old or mistyped. Dewey checked every shelf twice.
-      </p>
-      <button
-        onClick={onHome}
-        className="mt-8 h-12 px-6 rounded-full text-base font-bold"
-        style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-      >
-        Go to the library
-      </button>
+    <main id="main" className="flex-1 flex items-center">
+      <Container className="py-20 text-center">
+        <span className="inline-flex">
+          <Logo size={72} />
+        </span>
+        <h1 className="mt-6 text-[2.5rem] sm:text-[3.25rem] font-extrabold leading-tight" style={{ color: "var(--ink)" }}>
+          Nothing to replay here
+        </h1>
+        <p className="mt-3 text-[17px] max-w-[44ch] mx-auto" style={{ color: "var(--muted)" }}>
+          This link is old or mistyped. The classes are still where you left them.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={onHome} className="btn btn-primary">
+            Go to the home page
+          </button>
+          <a href="/#lessons" className="btn btn-secondary">
+            Browse classes
+          </a>
+        </div>
+      </Container>
     </main>
   );
 }

@@ -16,14 +16,12 @@ import {
   signIn,
   signOut,
 } from "../services/adminService";
+import { Container, PageHeader } from "./ui";
 
-const field = "w-full px-3.5 py-2.5 text-[15px] rounded-xl outline-none";
-const fieldStyle = { backgroundColor: "var(--bg)", border: "1px solid var(--line)", color: "var(--ink)" };
-const primary = { backgroundColor: "var(--accent)", color: "var(--accent-ink)" };
 
 function Label({ children, hint }) {
   return (
-    <span className="block mb-1.5 text-[14px] font-bold" style={{ color: "var(--ink-soft)" }}>
+    <span className="field-label block mb-1.5">
       {children}
       {hint && (
         <span className="font-normal" style={{ color: "var(--muted)" }}>
@@ -37,8 +35,8 @@ function Label({ children, hint }) {
 
 function Panel({ title, children }) {
   return (
-    <section className="rounded-2xl p-5 sm:p-6" style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}>
-      <h2 className="font-book text-xl font-bold mb-4" style={{ color: "var(--ink)" }}>
+    <section className="card p-5 sm:p-7">
+      <h2 className="text-[1.25rem] font-extrabold mb-5" style={{ color: "var(--ink)" }}>
         {title}
       </h2>
       {children}
@@ -65,16 +63,16 @@ function SignIn() {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-sm space-y-4">
+    <form onSubmit={submit} className="max-w-md space-y-5">
       <label className="block">
         <Label>Email</Label>
-        <input type="email" autoComplete="username" className={field} style={fieldStyle} value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" autoComplete="username" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <label className="block">
         <Label>Password</Label>
-        <input type="password" autoComplete="current-password" className={field} style={fieldStyle} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input type="password" autoComplete="current-password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
-      <button type="submit" disabled={busy} className="h-11 px-6 rounded-full text-[15px] font-bold disabled:opacity-60" style={primary}>
+      <button type="submit" disabled={busy} className="btn btn-primary">
         {busy ? "Signing in…" : "Sign in"}
       </button>
     </form>
@@ -114,10 +112,10 @@ function TopicForm({ onPosted }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-5">
       <label className="block">
         <Label>Subject</Label>
-        <select className={field} style={fieldStyle} value={form.category} onChange={set("category")}>
+        <select className="select" value={form.category} onChange={set("category")}>
           <option value="">Choose a subject</option>
           {CSE_SUBJECTS.map((s) => (
             <option key={s}>{s}</option>
@@ -126,23 +124,23 @@ function TopicForm({ onPosted }) {
       </label>
       <label className="block">
         <Label hint="(one item per line)">What to review</Label>
-        <textarea rows={4} maxLength={2000} className={field} style={fieldStyle} value={form.topic} onChange={set("topic")} placeholder={"Subject-verb agreement\nCommonly confused words"} />
+        <textarea rows={4} maxLength={2000} className="input" value={form.topic} onChange={set("topic")} placeholder={"Subject-verb agreement\nCommonly confused words"} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
           <Label>Week</Label>
-          <input inputMode="numeric" maxLength={2} className={field} style={fieldStyle} value={form.week} onChange={set("week")} placeholder="1" />
+          <input inputMode="numeric" maxLength={2} className="input" value={form.week} onChange={set("week")} placeholder="1" />
         </label>
         <label className="block">
           <Label>Day</Label>
-          <input maxLength={20} className={field} style={fieldStyle} value={form.day_name} onChange={set("day_name")} placeholder="Monday" />
+          <input maxLength={20} className="input" value={form.day_name} onChange={set("day_name")} placeholder="Monday" />
         </label>
       </div>
       <label className="block">
         <Label hint="(optional)">Study link</Label>
-        <input type="url" className={field} style={fieldStyle} value={form.link} onChange={set("link")} placeholder="https://…" />
+        <input type="url" className="input" value={form.link} onChange={set("link")} placeholder="https://…" />
       </label>
-      <button type="submit" disabled={busy} className="h-11 px-6 rounded-full text-[15px] font-bold disabled:opacity-60" style={primary}>
+      <button type="submit" disabled={busy} className="btn btn-primary">
         {busy ? "Posting…" : "Post topic"}
       </button>
     </form>
@@ -208,10 +206,10 @@ function VideoForm({ onPosted }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-5">
       <label className="block">
         <Label>YouTube link</Label>
-        <input className={field} style={fieldStyle} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://youtu.be/…" />
+        <input className="input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://youtu.be/…" />
       </label>
       {id && (
         <div className="flex gap-3 items-center">
@@ -223,11 +221,11 @@ function VideoForm({ onPosted }) {
       )}
       <label className="block">
         <Label>Title</Label>
-        <input maxLength={200} className={field} style={fieldStyle} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input maxLength={200} className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="block">
         <Label hint="(optional)">Subject</Label>
-        <select className={field} style={fieldStyle} value={subject} onChange={(e) => setSubject(e.target.value)}>
+        <select className="select" value={subject} onChange={(e) => setSubject(e.target.value)}>
           <option value="">Any subject</option>
           {CSE_SUBJECTS.map((s) => (
             <option key={s}>{s}</option>
@@ -236,7 +234,7 @@ function VideoForm({ onPosted }) {
       </label>
       <label className="block">
         <Label hint="(groups it on the Classes page)">Exam</Label>
-        <select className={field} style={fieldStyle} value={exam} onChange={(e) => setExam(e.target.value)}>
+        <select className="select" value={exam} onChange={(e) => setExam(e.target.value)}>
           <option value="">Next exam after today</option>
           {[...EXAM_DATES].reverse().map((d) => (
             <option key={d} value={d}>
@@ -247,9 +245,9 @@ function VideoForm({ onPosted }) {
       </label>
       <label className="block">
         <Label hint="(optional)">Description</Label>
-        <textarea rows={3} maxLength={4000} className={field} style={fieldStyle} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <textarea rows={3} maxLength={4000} className="input" value={description} onChange={(e) => setDescription(e.target.value)} />
       </label>
-      <button type="submit" disabled={busy} className="h-11 px-6 rounded-full text-[15px] font-bold disabled:opacity-60" style={primary}>
+      <button type="submit" disabled={busy} className="btn btn-primary">
         {busy ? "Posting…" : "Post video"}
       </button>
     </form>
@@ -275,11 +273,7 @@ function PostedList({ rows, empty, label, onDelete }) {
               {label(r).meta}
             </p>
           </div>
-          <button
-            onClick={() => onDelete(r)}
-            className="shrink-0 h-9 px-3.5 rounded-full text-[14px] font-bold"
-            style={{ border: "1px solid var(--line-strong)", color: "var(--accent)" }}
-          >
+          <button type="button" onClick={() => onDelete(r)} className="btn btn-secondary btn-sm shrink-0">
             Delete
           </button>
         </li>
@@ -315,27 +309,25 @@ export function AdminPage({ reviews, videos, onChanged }) {
   }
 
   return (
-    <main className="w-full flex-1 max-w-5xl mx-auto px-5 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
-            Admin
-          </h1>
-          <p className="mt-1 text-[16px] max-w-[60ch]" style={{ color: "var(--muted)" }}>
-            {user && admin
-              ? "Post topics and videos by hand. Streams from the BrainBox YouTube channel still appear on their own."
-              : "Sign in with the admin account to post topics and videos."}
-          </p>
-        </div>
+    <main id="main" className="flex-1">
+      <PageHeader
+        title="Admin"
+        description={
+          user && admin
+            ? "Post topics and videos by hand. Streams from the BrainBox YouTube channel still appear on their own."
+            : "Sign in with the admin account to post topics and videos."
+        }
+      >
         {user && (
           <div className="flex items-center gap-3 text-[14px]" style={{ color: "var(--muted)" }}>
             <span className="hidden sm:inline">{user.email}</span>
-            <button onClick={signOut} className="h-9 px-3.5 rounded-full font-bold" style={{ border: "1px solid var(--line-strong)", color: "var(--ink)" }}>
+            <button type="button" onClick={signOut} className="btn btn-secondary btn-sm">
               Sign out
             </button>
           </div>
         )}
-      </div>
+      </PageHeader>
+      <Container className="py-10">
 
       {user === undefined ? (
         <p style={{ color: "var(--muted)" }}>Checking your sign-in…</p>
@@ -378,6 +370,7 @@ export function AdminPage({ reviews, videos, onChanged }) {
           </Panel>
         </div>
       )}
+      </Container>
     </main>
   );
 }
