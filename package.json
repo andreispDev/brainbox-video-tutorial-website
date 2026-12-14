@@ -1,5 +1,5 @@
 {
-  "name": "eligibook",
+  "name": "review",
   "private": true,
   "description": "Every BrainBox Civil Service Exam class in one place, sorted by exam season and subject. Free to watch, no account needed.",
   "homepage": "https://brainbox-reviewer.vercel.app",
@@ -13,6 +13,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
     "@supabase/supabase-js": "^2.108.2",
     "@tailwindcss/vite": "^4.3.1",
     "framer-motion": "^12.41.0",
