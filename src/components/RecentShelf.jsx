@@ -11,52 +11,34 @@ function ago(ts) {
   return d === 1 ? "yesterday" : `${d} days ago`;
 }
 
+/** Topics this visitor opened lately, kept on their device. */
 export function RecentShelf({ recent, reviews, onOpen, onClear }) {
-  const items = recent
-    .map((r) => ({ ...r, item: reviews.find((x) => x.id === r.id) }))
-    .filter((r) => r.item);
-
+  const items = recent.map((r) => ({ ...r, item: reviews.find((x) => x.id === r.id) })).filter((r) => r.item);
   if (!items.length) return null;
 
   return (
-    <section aria-labelledby="recent-title" className="mb-7">
-      <div className="flex items-center justify-between mb-2.5">
-        <h2
-          id="recent-title"
-          className="flex items-center gap-2 font-book text-lg font-bold"
-          style={{ color: "var(--ink)" }}
-        >
-          <span style={{ color: "var(--muted)" }}>
+    <section aria-labelledby="recent-title" className="mb-8">
+      <div className="flex items-center justify-between mb-3">
+        <h2 id="recent-title" className="flex items-center gap-2 text-[17px] font-bold" style={{ color: "var(--ink)" }}>
+          <span style={{ color: "var(--accent)" }}>
             <IconClock size={17} />
           </span>
-          Recently opened
+          Pick up where you left off
         </h2>
-        <button
-          onClick={onClear}
-          className="text-[14px] underline underline-offset-2"
-          style={{ color: "var(--muted)" }}
-        >
+        <button type="button" onClick={onClear} className="btn btn-ghost btn-sm">
           Clear
         </button>
       </div>
-      <ul className="flex gap-2.5 overflow-x-auto pb-1 -mx-5 px-5 lg:mx-0 lg:px-0 snap-x">
+      <ul className="flex gap-3 overflow-x-auto pb-1 snap-x [overscroll-behavior-x:contain]">
         {items.map(({ id, at, item }) => (
-          <li key={id} className="snap-start shrink-0 w-[220px]">
-            <button
-              onClick={() => onOpen(item)}
-              className="w-full h-full text-left rounded-xl px-4 py-3"
-              style={{
-                backgroundColor: "var(--surface)",
-                border: "1px solid var(--line)",
-                borderLeft: "3px solid var(--accent-2)",
-              }}
-            >
-              <p className="font-book text-[16px] font-semibold leading-snug line-clamp-2" style={{ color: "var(--ink)" }}>
+          <li key={id} className="snap-start shrink-0 w-[240px]">
+            <button type="button" onClick={() => onOpen(item)} className="card card-link w-full h-full text-left px-4 py-3">
+              <span className="block font-display text-[15px] font-bold leading-snug line-clamp-2" style={{ color: "var(--ink)" }}>
                 {topicHeadline(item)}
-              </p>
-              <p className="mt-1 text-[13px]" style={{ color: "var(--muted)" }}>
+              </span>
+              <span className="block mt-1 text-[13px]" style={{ color: "var(--muted)" }}>
                 {subjectOf(item)}, {ago(at)}
-              </p>
+              </span>
             </button>
           </li>
         ))}
