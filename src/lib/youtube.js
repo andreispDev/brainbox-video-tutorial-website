@@ -47,3 +47,5 @@ export async function lookupVideo(id) {
     return null;
   }
 }
+
+export const videoThumb = (v) => thumbnailOf(v.youtube_id, "mqdefault");

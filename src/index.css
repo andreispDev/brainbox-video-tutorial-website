@@ -1,91 +1,361 @@
 @import "tailwindcss";
 
-/* Color tokens — Boxset maroon with a navy accent. Every component reads these. */
+/*
+ * reView design tokens. Maroon is the brand color; gold is a small accent for
+ * "new". Every component reads these, so the whole site stays uniform.
+ */
 :root {
-  --bg: #f5f1f1;
+  --bg: #fbf9f8;
   --surface: #ffffff;
-  --tint: #efe4e4;
-  --line: #e0cfcf;
-  --line-strong: #c4a2a3;
-  --ink: #2a1214;
-  --ink-soft: #4f2c2e;
-  --muted: #7c5b5d;
+  --tint: #f6eeee;
+  --line: #ebe4e3;
+  --line-strong: #d6cbca;
+  --field: #8c7f81; /* input borders: at least 3:1 against white */
+  --ink: #1c1314;
+  --ink-soft: #4a3b3d;
+  --muted: #6f6264;
   --accent: #7b1113;
+  --accent-hover: #63090b;
   --accent-ink: #ffffff;
-  --accent-2: #1f3a8a;
-  --sky: #f0dcdc;
-  --shade: rgba(42, 18, 20, 0.5);
+  --accent-2: #7b1113;
+  --gold: #e8a317;
+  --shade: rgb(28 19 20 / 0.55);
+
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+
+  --radius-control: 12px;
+  --radius-card: 18px;
+  --radius-panel: 28px;
+  --shadow-card: 0 1px 2px rgb(28 19 20 / 0.04), 0 8px 24px -16px rgb(28 19 20 / 0.18);
+
   color-scheme: light;
+  accent-color: var(--accent);
+}
+
+html {
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Alegreya Sans", system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
 }
 
-.font-book {
-  font-family: "Alegreya", Georgia, serif;
+h1,
+h2,
+h3,
+.font-book,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-input,
-select,
-textarea {
-  color: var(--ink);
+p {
+  text-wrap: pretty;
 }
 
-input::placeholder,
-textarea::placeholder {
+@layer base {
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+::placeholder {
   color: var(--muted);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-2);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--accent-2);
+  background: var(--accent);
   color: var(--accent-ink);
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+/* ---------- Shared components ---------- */
+@layer components {
+  /* Buttons: one height, one radius, three looks. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding-inline: 0.9rem;
+    font-size: 14px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-soft);
+  }
+  .btn-ghost:hover:not(:disabled),
+  .btn-ghost[aria-current="page"] {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .btn-light {
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .btn-icon {
+    min-height: 40px;
+    width: 40px;
+    padding: 0;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  /* Form fields: label above, 48px control, hint below. */
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .field-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .field-hint {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .input,
+  .select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--field);
+    background: var(--surface);
+    font-size: max(1rem, 1em);
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  textarea.input {
+    min-height: 120px;
+    line-height: 1.5;
+    field-sizing: content;
+  }
+  .input:hover,
+  .select:hover {
+    border-color: var(--ink-soft);
+  }
+  .input:focus-visible,
+  .select:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(123 17 19 / 0.22);
+  }
+  .input:user-invalid {
+    border-color: #b42318;
+  }
+  .select {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a3b3d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 18px;
+    cursor: pointer;
+  }
+  .select-sm {
+    min-height: 40px;
+    padding-block: 0.45rem;
+    font-size: 15px;
+  }
+
+  /* Cards and panels */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+  .card-link {
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  .card-link:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Small labels */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    background: var(--tint);
+    color: var(--ink-soft);
+  }
+  .badge-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .badge-gold {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  /* Filter chips: a row of toggle buttons */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding-inline: 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--ink-soft);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .chip .count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  /* Native dialog: the lesson player and topic view */
+  .dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    width: min(1100px, 100% - 2rem);
+    max-height: min(92dvh, 900px);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .dialog-narrow {
+    width: min(640px, 100% - 2rem);
+  }
+  .dialog::backdrop {
+    background: var(--shade);
+  }
+  @media (max-width: 639px) {
+    .dialog {
+      width: 100%;
+      max-width: 100%;
+      max-height: 94dvh;
+      margin: auto 0 0;
+      border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    }
+  }
+
+  /* FAQ accordion */
+  .faq summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary::after {
+    content: "+";
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--accent);
+    margin-inline-start: auto;
+  }
+  .faq[open] summary::after {
+    content: "−";
   }
 }
 
-/* Gold marker highlight: a hand-drawn stroke that sweeps in behind a keyword. */
-.mark {
-  position: relative;
-  z-index: 0;
-  white-space: nowrap;
+/* Motion only for people who haven't asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: rise 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dialog[open]::backdrop {
+    animation: fade 220ms ease-out;
+  }
+  .lift {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms, border-color 150ms;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
 }
-.mark svg {
-  position: absolute;
-  z-index: -1;
-  left: -0.12em;
-  right: -0.12em;
-  bottom: -0.04em;
-  width: calc(100% + 0.24em);
-  height: 0.78em;
-  overflow: visible;
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Long lists render only what's on screen. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
