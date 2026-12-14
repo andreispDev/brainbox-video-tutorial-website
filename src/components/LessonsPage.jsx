@@ -2,97 +2,87 @@ import { useMemo, useState } from "react";
 import { CSE_SUBJECTS } from "../lib/topics";
 import { seasonsFrom } from "../lib/seasons";
 import { VideoCard } from "./VideoCard";
-import { IconVideo } from "./icons";
+import { EmptyState, PageHeader, Container } from "./ui";
+import { IconSearch, IconVideo } from "./icons";
 
 export function LessonsPage({ videos, loading, onPlay }) {
   const [subject, setSubject] = useState("All");
+  const [query, setQuery] = useState("");
 
   const subjects = useMemo(() => {
     const used = new Set(videos.map((v) => v.subject).filter(Boolean));
     return ["All", ...CSE_SUBJECTS.filter((s) => used.has(s)), ...[...used].filter((s) => !CSE_SUBJECTS.includes(s))];
   }, [videos]);
 
-  const shown = subject === "All" ? videos : videos.filter((v) => v.subject === subject);
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return videos.filter(
+      (v) => (subject === "All" || v.subject === subject) && (!q || `${v.title} ${v.subject || ""}`.toLowerCase().includes(q)),
+    );
+  }, [videos, subject, query]);
   const seasons = useMemo(() => seasonsFrom(shown), [shown]);
+  const count = (s) => (s === "All" ? videos.length : videos.filter((v) => v.subject === s).length);
 
   return (
-    <main className="w-full flex-1 max-w-6xl mx-auto px-5 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-book text-3xl font-bold" style={{ color: "var(--ink)" }}>
-            Classes
-          </h1>
-          <p className="mt-1 text-[16px] max-w-[60ch]" style={{ color: "var(--muted)" }}>
-            Recorded classes and live streams from the{" "}
-            <a
-              href="https://www.youtube.com/@BrainboxYoutubeChannel/streams"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2"
-              style={{ color: "var(--accent)" }}
-            >
-              BrainBox YouTube channel
-            </a>
-            . New streams show up here on their own. Watch them as many times as you need.
-          </p>
-        </div>
-      </div>
+    <main id="main" className="flex-1">
+      <PageHeader
+        title="Classes"
+        description="Every class BrainBox has streamed for the Civil Service Exam, grouped by the exam it prepares for. New streams appear on their own."
+      >
+        <search>
+          <form onSubmit={(e) => e.preventDefault()} className="grid gap-3">
+            <div className="relative max-w-[640px]">
+              <label htmlFor="class-search" className="sr-only">
+                Search classes
+              </label>
+              <span className="absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }}>
+                <IconSearch size={18} />
+              </span>
+              <input
+                id="class-search"
+                name="q"
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                placeholder="Search classes"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="input ps-11"
+              />
+            </div>
+            {subjects.length > 2 && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
+                {subjects.map((s) => (
+                  <button key={s} type="button" onClick={() => setSubject(s)} aria-pressed={s === subject} className="chip">
+                    {s === "All" ? "All subjects" : s}
+                    <span className="count">{count(s)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </form>
+        </search>
+      </PageHeader>
 
-      {subjects.length > 2 && (
-        <div className="mt-5 flex gap-1.5 overflow-x-auto [scrollbar-width:none] -mx-5 px-5" role="tablist" aria-label="Filter by subject">
-          {subjects.map((s) => {
-            const on = s === subject;
-            return (
-              <button
-                key={s}
-                role="tab"
-                aria-selected={on}
-                onClick={() => setSubject(s)}
-                className="shrink-0 h-9 px-3.5 rounded-full text-[14px] whitespace-nowrap"
-                style={
-                  on
-                    ? { backgroundColor: "var(--accent)", color: "var(--accent-ink)", fontWeight: 700 }
-                    : { border: "1px solid var(--line)", color: "var(--ink-soft)" }
-                }
-              >
-                {s === "All" ? "All subjects" : s}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="mt-6">
+      <Container className="py-10">
         {loading ? (
-          <p className="text-[15px]" style={{ color: "var(--muted)" }}>
+          <p className="text-[15px]" style={{ color: "var(--muted)" }} aria-live="polite">
             Loading classes…
           </p>
         ) : shown.length ? (
-          <div className="space-y-10">
+          <div className="space-y-14">
             {seasons.map((season) => {
-              const upcoming = season.status === "Upcoming";
+              const id = `season-${season.exam ?? "next"}`;
               return (
-                <section key={season.exam ?? "next"} aria-labelledby={`season-${season.exam ?? "next"}`}>
-                  <div
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-3 mb-4 border-b"
-                    style={{ borderColor: upcoming ? "var(--accent)" : "var(--line)" }}
-                  >
-                    <h2 id={`season-${season.exam ?? "next"}`} className="font-book text-2xl font-bold" style={{ color: "var(--ink)" }}>
+                <section key={id} aria-labelledby={id} className="cv-auto">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-5">
+                    <h2 id={id} className="text-[1.5rem] font-extrabold" style={{ color: "var(--ink)" }}>
                       {season.label}
                     </h2>
-                    <p className="text-[14px]" style={{ color: "var(--muted)" }}>
-                      <span
-                        className="inline-block mr-2 px-2.5 py-0.5 rounded-full text-[13px] font-bold"
-                        style={
-                          upcoming
-                            ? { backgroundColor: "var(--accent)", color: "var(--accent-ink)" }
-                            : { backgroundColor: "var(--tint)", color: "var(--ink-soft)" }
-                        }
-                      >
-                        {season.status}
-                      </span>
+                    <span className={`badge ${season.status === "Upcoming" ? "badge-accent" : ""}`}>{season.status}</span>
+                    <span className="text-[14px] ms-auto" style={{ color: "var(--muted)" }}>
                       {season.videos.length} {season.videos.length === 1 ? "class" : "classes"}
-                    </p>
+                    </span>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {season.videos.map((v) => (
@@ -104,19 +94,30 @@ export function LessonsPage({ videos, loading, onPlay }) {
             })}
           </div>
         ) : (
-          <div className="rounded-xl py-14 px-6 text-center" style={{ border: "1px dashed var(--line-strong)" }}>
-            <span className="inline-block" style={{ color: "var(--muted)" }}>
-              <IconVideo size={32} />
-            </span>
-            <p className="font-book text-lg mt-2" style={{ color: "var(--ink)" }}>
-              No classes yet
-            </p>
-            <p className="text-[15px] mt-1 max-w-[46ch] mx-auto" style={{ color: "var(--muted)" }}>
-              New classes from the BrainBox YouTube channel will show up here.
-            </p>
-          </div>
+          <EmptyState
+            icon={<IconVideo size={22} />}
+            title={query || subject !== "All" ? "No classes match" : "No classes yet"}
+            action={
+              (query || subject !== "All") && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setQuery("");
+                    setSubject("All");
+                  }}
+                >
+                  Show all classes
+                </button>
+              )
+            }
+          >
+            {query || subject !== "All"
+              ? "Try another word or subject."
+              : "New classes from the BrainBox YouTube channel will show up here."}
+          </EmptyState>
         )}
-      </div>
+      </Container>
     </main>
   );
 }
