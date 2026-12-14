@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
+import { EASE } from "../lib/ease";
 
 // Motion that plays once, when something first comes into view. Nothing loops,
 // and everything stays still for people who ask for reduced motion.
 
-const EASE = [0.22, 1, 0.36, 1];
 
 /** Fades and lifts its child in the first time it scrolls into view. */
 export function Reveal({ children, delay = 0, y = 24, className = "", as = "div" }) {
